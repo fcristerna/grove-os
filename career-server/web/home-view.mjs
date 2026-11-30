@@ -19,7 +19,7 @@ import {
   carteraBlock,
   careerBlock,
 } from './insights.mjs';
-import { hideTooltip } from './charts.mjs';
+import { hideTooltip, updatedAt } from './charts.mjs';
 
 export function createHome({ content, api, epoch, session, el, title, p, link, announce }) {
   let active = false,
@@ -150,13 +150,14 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
       insights.result.status === 'ok' &&
       dashboard &&
       insights.result.value.revision === dashboard.todayTasks.revision;
-    const pulse = pulseBlock({ ...insights, day, onRetry: retry });
-    const projects = projectsBlock({ ...insights, onRetry: retry });
+    const pageAt = readAt;
+    const pulse = pulseBlock({ ...insights, pageAt, day, onRetry: retry });
+    const projects = projectsBlock({ ...insights, pageAt, onRetry: retry });
     const sourcesRow = E(
       'div',
       { class: 'dash-sources-row' },
-      carteraBlock({ ...finance, day, onRetry: retry }),
-      careerBlock({ ...career, realm, onRetry: retry }),
+      carteraBlock({ ...finance, pageAt, day, onRetry: retry }),
+      careerBlock({ ...career, pageAt, realm, onRetry: retry }),
     );
     if (dashboard && contextKnown) {
       const allowed = (task) => {
@@ -230,70 +231,14 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
       );
     }
     const root = content.querySelector('.workspace-home');
-    const sources = E(
-      'details',
-      {
-        class: 'app-source-overview ui-source-disclosure',
-        'aria-labelledby': 'app-information-title',
-      },
-      E('summary', { id: 'app-information-title' }, 'Conexiones'),
-      link('Ver información', '#/information', 'workspace-text-link'),
-    );
-    const sourceRow = (name, state, description, href) =>
+    root.append(
       E(
-        'li',
-        {},
-        E('div', {}, href ? link(name, href) : E('strong', {}, name), p(description)),
-        E(
-          'span',
-          { class: 'app-state', 'data-state': state },
-          state === 'available'
-            ? 'Disponible'
-            : state === 'not_connected'
-              ? 'Sin conectar'
-              : 'No disponible',
-        ),
-      );
-    const careerValue = career.result.status === 'ok' ? career.result.value : null;
-    sources.append(
-      E(
-        'ul',
-        { class: 'app-source-list' },
-        sourceRow(
-          'Organización personal',
-          dashboard ? 'available' : 'unavailable',
-          dashboard
-            ? 'Pendientes, proyectos y notas de este espacio.'
-            : 'La consulta falló; no se puede afirmar que esté vacío.',
-          '#/tasks',
-        ),
-        sourceRow(
-          'Cartera',
-          finance.result.status === 'ok' ? 'available' : 'unavailable',
-          finance.result.status === 'ok'
-            ? 'Compromisos y pagos registrados en este equipo.'
-            : 'La consulta falló; no se puede afirmar que no haya pagos.',
-          '#/cartera',
-        ),
-        sourceRow(
-          'Career · candidaturas',
-          careerValue?.status === 'available' ? 'available' : 'unavailable',
-          careerValue?.status === 'available'
-            ? careerValue.applications.length
-              ? 'Consulta de hasta 20 registros · Sólo lectura.'
-              : 'Fuente consultada: no hay candidaturas en este corte.'
-            : 'La fuente no pudo consultarse. Los objetivos siguen separados.',
-          '#/career/applications',
-        ),
-        sourceRow(
-          'Estudios · fuente académica',
-          'not_connected',
-          'Puedes organizar tus pendientes propios de Estudios. La fuente académica sigue sin conectar.',
-          '#/studies',
-        ),
+        'p',
+        { class: 'ui-home-stamp' },
+        updatedAt(readAt),
+        link('Información', '#/information', 'workspace-text-link'),
       ),
     );
-    root.append(sources);
     if (focusTitle) content.querySelector('#main-title')?.focus();
   }
   return {

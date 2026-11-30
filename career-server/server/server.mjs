@@ -206,6 +206,7 @@ assets.set('/form-continuity.mjs', ['form-continuity.mjs', 'text/javascript; cha
 assets.set('/charts.mjs', ['charts.mjs', 'text/javascript; charset=utf-8']);
 assets.set('/insights.mjs', ['insights.mjs', 'text/javascript; charset=utf-8']);
 assets.set('/insights.css', ['insights.css', 'text/css; charset=utf-8']);
+assets.set('/polish.css', ['polish.css', 'text/css; charset=utf-8']);
 assets.set('/ui-helpers.mjs', ['ui-helpers.mjs', 'text/javascript; charset=utf-8']);
 assets.set('/navigation-halo.mjs', ['navigation-halo.mjs', 'text/javascript; charset=utf-8']);
 assets.set('/styles.css', ['styles.css', 'text/css; charset=utf-8']);

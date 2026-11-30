@@ -1,5 +1,5 @@
 import { snapshotForm, markFormSaved } from './form-continuity.mjs';
-import { loadingState } from './ui-helpers.mjs';
+import { loadingState, collapseFilters } from './ui-helpers.mjs';
 import {
   currencies,
   directions,
@@ -404,11 +404,15 @@ export function createFinance({
     const root = E(
       'div',
       { class: 'ops ops-finance', 'data-finance-view': r().mode },
-      nav(),
       E(
         'header',
         { class: 'ops-heading' },
-        E('div', {}, title(heading), E('p', { class: 'ops-intro' }, description)),
+        E(
+          'div',
+          {},
+          title(heading),
+          description ? E('p', { class: 'ops-intro' }, description) : null,
+        ),
         action,
       ),
       pendingNotice(),
@@ -431,16 +435,14 @@ export function createFinance({
             ['Tipo', directions[record.direction]],
             ['Importe', money(record.amountMinor, record.currency)],
             ['Registrado', money(record.paidMinor, record.currency)],
-            ['Pendiente según tus registros', money(record.remainingMinor, record.currency)],
+            ['Pendiente', money(record.remainingMinor, record.currency)],
             ['Vence', dateLabel(record.dueDate)],
             ['Estado', financeStatuses[record.status]],
-            ['Versión', String(record.version)],
           ]
         : [
             ['Importe registrado', money(record.amountMinor, record.currency)],
             ['Fecha que registraste', dateLabel(record.paidOn)],
             ['Estado', financeStatuses[record.status]],
-            ['Versión', String(record.version)],
           ];
     return E(
       'dl',
@@ -464,8 +466,7 @@ export function createFinance({
               'p',
               { class: 'ops-meta' },
               directions[row.direction] +
-                ' · ' +
-                financeStatuses[row.status] +
+                (row.status !== 'open' ? ' · ' + financeStatuses[row.status] : '') +
                 (row.dueDate ? ' · Vence ' + dateLabel(row.dueDate) : ' · Sin vencimiento'),
             ),
           ),
@@ -473,7 +474,7 @@ export function createFinance({
             'div',
             { class: 'ops-record-amount' },
             E('strong', {}, money(row.remainingMinor, row.currency)),
-            E('small', {}, 'pendiente según tus registros'),
+            E('small', {}, 'pendiente'),
           ),
         ),
       ),
@@ -482,29 +483,26 @@ export function createFinance({
   function totals(dashboard) {
     if (!dashboard) return null;
     validateFinanceDashboard(dashboard);
+    if (!dashboard.totals.length) return null;
     return E(
       'section',
-      { class: 'ops-finance-summary', 'aria-label': 'Totales de registros manuales' },
-      E('h2', {}, 'Según tus registros'),
-      dashboard.totals.length
-        ? E(
-            'ul',
-            { class: 'ops-money-totals' },
-            ...dashboard.totals.map((row) =>
-              E(
-                'li',
-                {},
-                E('span', {}, directions[row.direction] + ' · ' + row.currency),
-                E('strong', {}, money(row.remainingMinor, row.currency)),
-                E('small', {}, String(row.obligationCount) + ' registros'),
-              ),
-            ),
-          )
-        : E('p', { class: 'ops-muted' }, 'Todavía no hay importes registrados.'),
+      { class: 'ops-finance-summary', 'aria-label': 'Totales pendientes' },
       E(
-        'p',
-        { class: 'ops-muted' },
-        'Cada moneda se mantiene por separado. Estos importes no son saldos bancarios.',
+        'ul',
+        { class: 'ops-money-totals' },
+        ...dashboard.totals.map((row) =>
+          E(
+            'li',
+            {},
+            E('span', {}, directions[row.direction]),
+            E('strong', {}, money(row.remainingMinor, row.currency)),
+            E(
+              'small',
+              {},
+              row.obligationCount === 1 ? '1 registro' : row.obligationCount + ' registros',
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -512,15 +510,17 @@ export function createFinance({
     return E(
       'nav',
       { class: 'ops-pagination', 'aria-label': 'Páginas de Cartera' },
-      E(
-        'p',
-        { class: 'ops-meta' },
-        page.items.length +
-          ' de ' +
-          page.total +
-          ' registros' +
-          (route.cursor ? ' · Continuación' : ''),
-      ),
+      page.total > page.items.length || route.cursor
+        ? E(
+            'p',
+            { class: 'ops-meta' },
+            page.items.length +
+              ' de ' +
+              page.total +
+              ' registros' +
+              (route.cursor ? ' · Continuación' : ''),
+          )
+        : null,
       route.cursor
         ? linkTo('Volver al inicio', financeListHref(route, { cursor: '' }), 'secondary')
         : null,
@@ -533,7 +533,7 @@ export function createFinance({
         : null,
     );
   }
-  function filterTools(route) {
+  function filterTools(route, { bare = false } = {}) {
     const search = input('q', 'search', route.q, {
         maxlength: 100,
         placeholder: 'Buscar en tus registros',
@@ -585,20 +585,31 @@ export function createFinance({
           ),
         ),
       ),
-      E('div', { class: 'ops-filters' }, form, label('Moneda', currency), label('Tipo', direction)),
+      bare
+        ? null
+        : E(
+            'div',
+            { class: 'ops-filters' },
+            form,
+            collapseFilters(E, [label('Moneda', currency), label('Tipo', direction)], {
+              active: (route.currency ? 1 : 0) + (route.direction ? 1 : 0),
+            }),
+          ),
     );
   }
   function drawList(page, dashboard, route, wantFocus) {
     validateFinancePage(page, 'obligation');
     const root = frame(
       'Cartera',
-      'Lo que tienes por pagar o recibir, según tus propios registros.',
+      null,
       canWrite() ? linkTo('Crear registro', '#/cartera/new', 'primary') : null,
     );
+    const nothing =
+      page.total === 0 && !route.cursor && !route.q && !route.currency && !route.direction;
     root.append(
       ...compact(
         totals(dashboard),
-        filterTools(route),
+        filterTools(route, { bare: nothing }),
         page.items.length
           ? rows(page)
           : E(
@@ -625,10 +636,7 @@ export function createFinance({
     focus(wantFocus);
   }
   function editor(record, wantFocus) {
-    const root = frame(
-      record ? 'Editar registro' : 'Crear registro',
-      'Define el importe y el vencimiento que quieres seguir. Nada se envía a un banco.',
-    );
+    const root = frame(record ? 'Editar registro' : 'Crear registro', null);
     root.prepend(
       linkTo(
         record ? 'Volver al registro' : 'Volver a Cartera',
@@ -897,7 +905,7 @@ export function createFinance({
       E(
         'p',
         { class: 'ops-payment-limit' },
-        'Pendiente según tus registros: ' + money(obligation.remainingMinor, obligation.currency),
+        'Pendiente: ' + money(obligation.remainingMinor, obligation.currency),
       ),
     );
     if (obligation.cancelled || obligation.archived || obligation.remainingMinor === 0) {

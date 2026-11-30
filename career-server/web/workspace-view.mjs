@@ -5,6 +5,7 @@ import {
   groupRecords,
   loadingInline,
   loadingState,
+  collapseFilters,
 } from './ui-helpers.mjs';
 import {
   taskStatuses,
@@ -364,12 +365,14 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
       { draft: 'Borrador', completed: 'Terminada', active: 'Activa' }[row.status] ??
       '';
     if (row.entity === 'task')
-      return (
-        status +
-        (row.priority === 'high' ? ' · Prioridad alta' : '') +
-        (row.plannedDate ? ' · Planeada ' + dateLabel(row.plannedDate) : '') +
-        (row.dueDate ? ' · Vence ' + dateLabel(row.dueDate) : '')
-      );
+      return [
+        row.status !== 'pending' ? status : null,
+        row.priority === 'high' ? 'Prioridad alta' : null,
+        row.plannedDate ? 'Planeada ' + dateLabel(row.plannedDate) : null,
+        row.dueDate ? 'Vence ' + dateLabel(row.dueDate) : null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
     if (row.entity === 'review') return dateLabel(row.weekStart) + ' · ' + status;
     if (row.entity === 'draft') return entityLabels[row.kind] + ' · Borrador';
     return status;
@@ -401,7 +404,7 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
             row.area
               ? E(
                   'span',
-                  { class: 'ui-row-area' },
+                  { class: 'ui-row-area', 'data-area': row.area },
                   { personal: 'Personal', studies: 'Estudios', studio: 'Studio' }[row.area],
                 )
               : null,
@@ -413,6 +416,8 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
   }
   function taskRows(items) {
     const areas = { personal: 'Personal', studies: 'Estudios', studio: 'Studio' };
+    const speaks = (task) => task.archived || task.status !== 'pending';
+    const anyState = items.some((task) => speaks(task) || task.priority === 'high');
     const list = E('ul', { class: 'workspace-rows ui-record-list task-register' });
     for (const task of items) {
       const date = (label, value) =>
@@ -435,14 +440,16 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
           E(
             'div',
             { class: 'task-state' },
-            E(
-              'span',
-              {
-                class: 'task-state-label',
-                'data-task-state': task.archived ? 'archived' : task.status,
-              },
-              state,
-            ),
+            speaks(task)
+              ? E(
+                  'span',
+                  {
+                    class: 'task-state-label',
+                    'data-task-state': task.archived ? 'archived' : task.status,
+                  },
+                  state,
+                )
+              : null,
             task.priority === 'high'
               ? E('span', { class: 'task-priority' }, 'Prioridad alta')
               : null,
@@ -464,7 +471,7 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
         'div',
         { class: 'task-register-head', 'aria-hidden': 'true' },
         E('span', {}, 'Pendiente'),
-        E('span', {}, 'Estado'),
+        E('span', {}, anyState ? 'Estado' : ''),
         E('span', {}, 'Fechas'),
       ),
       list,
@@ -494,15 +501,17 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
     return E(
       'nav',
       { class: 'workspace-pagination', 'aria-label': 'Páginas de resultados' },
-      E(
-        'p',
-        { class: 'workspace-page-count' },
-        page.items.length +
-          ' de ' +
-          page.total +
-          ' registros' +
-          (r.cursor ? ' · Página siguiente' : ''),
-      ),
+      page.total > page.items.length || r.cursor
+        ? E(
+            'p',
+            { class: 'workspace-page-count' },
+            page.items.length +
+              ' de ' +
+              page.total +
+              ' registros' +
+              (r.cursor ? ' · Página siguiente' : ''),
+          )
+        : null,
       first,
       next,
     );
@@ -530,7 +539,7 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
     });
     return form;
   }
-  function filters(r) {
+  function filters(r, { bare = false } = {}) {
     const set = (key, v) => navigate(viewHref(r, { [key]: v, cursor: '' }));
     const states = E(
       'nav',
@@ -551,6 +560,7 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
         ),
     );
     const controls = E('div', { class: 'workspace-filter-tools' }, searchTools(r));
+    if (bare) return E('div', {}, states);
     if (r.entity === 'task') {
       const area = E(
         'select',
@@ -570,7 +580,11 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
       );
       priority.value = r.priority;
       priority.addEventListener('change', () => set('priority', priority.value));
-      controls.append(label('Área', area), label('Prioridad', priority));
+      controls.append(
+        collapseFilters(E, [label('Área', area), label('Prioridad', priority)], {
+          active: (r.area ? 1 : 0) + (r.priority ? 1 : 0),
+        }),
+      );
     }
     return E(
       'div',
@@ -609,7 +623,17 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
           )
         : null;
     const root = frame(r, listNames[r.entity], null, create);
-    root.append(filters(r));
+    const nothing =
+      page.total === 0 &&
+      !r.cursor &&
+      !r.q &&
+      !r.area &&
+      !r.priority &&
+      !r.day &&
+      !r.projectId &&
+      !r.goalId &&
+      !r.parentId;
+    root.append(filters(r, { bare: nothing }));
     if (page.items.length)
       root.append(r.entity === 'task' ? taskRows(page.items) : rows(page.items));
     else
@@ -624,19 +648,23 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
               ? 'No hay coincidencias.'
               : r.entity === 'draft'
                 ? 'No hay borradores guardados.'
-                : 'No hay registros.',
+                : nothing
+                  ? 'Todavía no hay ' + listNames[r.entity].toLowerCase() + '.'
+                  : 'No hay registros.',
           ),
-          E(
-            'p',
-            {},
-            r.q
-              ? 'Prueba otra palabra o cambia los filtros.'
-              : r.entity === 'task'
-                ? 'Crea un pendiente o cambia los filtros.'
-                : r.entity === 'draft'
-                  ? 'En un editor, usa Guardar borrador para retomarlo después.'
-                  : 'Crea un registro para empezar.',
-          ),
+          nothing && r.entity !== 'draft'
+            ? null
+            : E(
+                'p',
+                {},
+                r.q
+                  ? 'Prueba otra palabra o cambia los filtros.'
+                  : r.entity === 'task'
+                    ? 'Crea un pendiente o cambia los filtros.'
+                    : r.entity === 'draft'
+                      ? 'En un editor, usa Guardar borrador para retomarlo después.'
+                      : 'Crea un registro para empezar.',
+              ),
         ),
       );
     const empty = root.querySelector('.workspace-empty');
@@ -659,7 +687,7 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
             'workspace-text-link',
           ),
         );
-      else if (create)
+      else if (create && !nothing)
         empty.append(
           anchor(create.textContent, create.getAttribute('href'), 'workspace-text-link'),
         );
@@ -1115,7 +1143,6 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
           progressStatuses[record.status] ??
           (record.status === 'draft' ? 'En preparación' : 'Activa'),
       ],
-      ['Versión guardada', String(record.version)],
     ];
     if (record.entity === 'task')
       pairs.unshift(
@@ -1148,6 +1175,7 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
         label('Avance', status),
         writeButton('Guardar avance'),
       );
+      form.querySelector('button').className = 'secondary';
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         submit({
@@ -1221,11 +1249,6 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
             'aria-labelledby': labelId,
           })
         : null,
-      E(
-        'p',
-        { class: 'workspace-muted' },
-        'Este avance describe actividad. El resultado se confirma por separado.',
-      ),
     );
   }
   function linked(titleText, page, href, emptyText) {
@@ -1290,11 +1313,6 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
           'p',
           { class: 'workspace-outcome' },
           record.outcome || 'Aún no hay un resultado definido.',
-        ),
-        E(
-          'p',
-          { class: 'workspace-muted' },
-          'El avance de tareas describe actividad. El resultado lo confirmas tú.',
         ),
       );
     if (record.entity === 'note')
@@ -1445,6 +1463,7 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
         );
     }
     if (record.entity === 'project') {
+      root.dataset.area = record.area;
       if (record.goalId)
         root.append(
           anchor('Abrir objetivo', recordHref('goal', record.goalId), 'workspace-text-link'),
@@ -1553,8 +1572,8 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
     const end = plusDays(r.week, 6),
       root = frame(
         r,
-        'Una semana posible',
-        'Elige cuándo trabajar en cada pendiente. Sus vencimientos se conservan.',
+        'Semana',
+        null,
         canWrite() ? anchor('Crear pendiente', '#/tasks/new?day=' + today(), 'primary') : null,
       );
     const week = field('week', 'date', r.week);
@@ -1598,9 +1617,9 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
                       'li',
                       { 'data-workspace-record': t.id, 'data-version': String(t.version) },
                       anchor(t.title, recordHref('task', t.id)),
-                      E('small', {}, taskStatuses[t.status]),
+                      t.status !== 'pending' ? E('small', {}, taskStatuses[t.status]) : null,
                       t.dueDate ? E('small', {}, 'Vence ' + dateLabel(t.dueDate)) : null,
-                      canWrite() ? planControl(t, r) : null,
+                      canWrite() && t.status !== 'completed' ? planControl(t, r, true) : null,
                     ),
                   ),
                 )
@@ -1630,11 +1649,6 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
         { class: 'workspace-section-head' },
         E('h2', {}, 'Sin día planeado'),
         anchor('Abrir todos', '#/tasks', 'workspace-text-link'),
-      ),
-      E(
-        'p',
-        { class: 'workspace-muted' },
-        'No todo necesita entrar en esta semana. Elige sólo lo que tiene sentido.',
       ),
       unplanned.items.length
         ? E(
@@ -1676,7 +1690,7 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
     syncControls();
     focus(focusTitle);
   }
-  function planControl(task, r) {
+  function planControl(task, r, folded = false) {
     const date = field('plannedDate', 'date', task.plannedDate ?? '');
     date.id = 'workspace-plan-' + task.id;
     date.setAttribute('aria-label', 'Día para trabajar en ' + task.title);
@@ -1695,7 +1709,9 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
         () => void render(),
       );
     });
-    return form;
+    return folded
+      ? E('details', { class: 'ui-plan-change' }, E('summary', {}, 'Cambiar día'), form)
+      : form;
   }
   function drawSearch(page, r, focusTitle) {
     validatePage(page);
@@ -1880,14 +1896,17 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
       }
       const root = frame(
         r,
-        error.status === 404 ? 'Registro no disponible' : 'Tu espacio no está disponible',
+        error.status === 404
+          ? 'Registro no disponible'
+          : 'No se pudo cargar ' +
+              (r.id ? 'este registro' : (listNames[r.entity] ?? 'esta vista').toLowerCase()),
         error.status === 404
           ? 'Este registro no existe aquí. No se buscará en fuentes externas.'
-          : 'No pudimos cargar esta vista. Vuelve a intentarlo.',
+          : 'La consulta falló. Tus registros no cambiaron.',
       );
       root.dataset.viewState = 'error';
       root.append(
-        button('Reintentar consulta', () => void render({ focusTitle: true }), 'secondary'),
+        button('Reintentar', () => void render({ focusTitle: true }), 'primary'),
         anchor('Volver a pendientes', '#/tasks', 'workspace-text-link'),
       );
       syncControls();

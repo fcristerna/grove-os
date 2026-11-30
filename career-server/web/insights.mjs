@@ -156,24 +156,26 @@ function daysUntil(from, to) {
   return Math.round((Date.parse(to + 'T12:00:00Z') - Date.parse(from + 'T12:00:00Z')) / 86400000);
 }
 
-function stat({ label, value, note, href, flag = null, extra = null, aria }) {
+// The name of the number is enough; only the weekly change keeps a note.
+function stat({ label, value, note = null, href, flag = false, extra = null, aria }) {
   return el(
     'a',
-    { class: 'dash-stat', href, 'aria-label': aria, 'data-flag': flag ? 'true' : 'false' },
+    {
+      class: 'dash-stat',
+      href,
+      'aria-label': aria,
+      'data-flag': flag ? 'true' : 'false',
+      'data-zero': value === 0 ? 'true' : 'false',
+    },
     el('span', { class: 'dash-stat-label' }, label),
     el('span', { class: 'dash-stat-value' }, String(value)),
-    el(
-      'span',
-      { class: 'dash-stat-note' },
-      flag ? el('span', { class: 'dash-flag' }, flag) : null,
-      note,
-    ),
+    note ? el('span', { class: 'dash-stat-note' }, note) : null,
     extra,
   );
 }
 
 // Four headline counts that each lead to a decision: triage, today, planning, pace.
-export function pulseBlock({ result, at, day, onRetry }) {
+export function pulseBlock({ result, at, pageAt = null, day, onRetry }) {
   if (result.status !== 'ok')
     return block({
       id: 'dash-pulse-title',
@@ -182,6 +184,7 @@ export function pulseBlock({ result, at, day, onRetry }) {
       source: 'Organizar · este equipo',
       state: 'failed',
       at,
+      pageAt,
       message: 'Los indicadores no se pudieron calcular. Tus pendientes no cambiaron.',
       onRetry,
     });
@@ -192,8 +195,9 @@ export function pulseBlock({ result, at, day, onRetry }) {
   const delta = current - previous;
   const deltaText =
     delta === 0
-      ? 'Igual que la semana anterior'
-      : (delta > 0 ? '↑ ' + delta : '↓ ' + Math.abs(delta)) + ' frente a la semana anterior';
+      ? 'Igual que la semana pasada'
+      : plural(Math.abs(delta), delta > 0 ? 'más' : 'menos', delta > 0 ? 'más' : 'menos') +
+        ' que la semana pasada';
   const trend = sparkline(weeks, {
     label: 'Terminados por semana, últimas 8: ' + weeks.join(', '),
   });
@@ -203,29 +207,30 @@ export function pulseBlock({ result, at, day, onRetry }) {
     stat({
       label: 'Vencidos',
       value: v.tasks.overdue,
-      note: 'Abiertos con fecha pasada',
-      href: '#/agenda',
-      flag: v.tasks.overdue ? 'Revisar' : null,
-      aria: plural(v.tasks.overdue, 'pendiente vencido', 'pendientes vencidos') + '. Abrir Agenda.',
+      href: '#/attention',
+      flag: v.tasks.overdue > 0,
+      aria:
+        plural(v.tasks.overdue, 'pendiente vencido', 'pendientes vencidos') +
+        ' con fecha pasada. Abrir Atención.',
     }),
     stat({
       label: 'Para hoy',
       value: v.tasks.today,
-      note: 'Planeados o que vencen hoy',
       href: '#/tasks?day=' + day,
-      aria: plural(v.tasks.today, 'pendiente', 'pendientes') + ' para hoy. Abrir el día.',
+      aria:
+        plural(v.tasks.today, 'pendiente', 'pendientes') +
+        ' planeados o que vencen hoy. Abrir el día.',
     }),
     stat({
       label: 'Sin planear',
       value: v.tasks.unplanned,
-      note: 'Abiertos sin día asignado',
       href: '#/plan?week=' + v.week.start,
       aria:
         plural(v.tasks.unplanned, 'pendiente abierto', 'pendientes abiertos') +
         ' sin día asignado. Planear la semana.',
     }),
     stat({
-      label: 'Terminados esta semana',
+      label: 'Terminados',
       value: current,
       note: deltaText,
       href: '#/tasks?filter=completed',
@@ -244,6 +249,7 @@ export function pulseBlock({ result, at, day, onRetry }) {
     source: 'Organizar · este equipo',
     state: 'ready',
     at,
+    pageAt,
     body: [
       tiles,
       tableView(
@@ -256,7 +262,7 @@ export function pulseBlock({ result, at, day, onRetry }) {
 }
 
 // Active projects: how far each one is, and where something is already late.
-export function projectsBlock({ result, at, onRetry }) {
+export function projectsBlock({ result, at, pageAt = null, onRetry }) {
   const base = {
     id: 'dash-projects-title',
     title: 'Avance de proyectos',
@@ -264,6 +270,7 @@ export function projectsBlock({ result, at, onRetry }) {
     linkText: 'Ver todos',
     source: 'Organizar · este equipo',
     at,
+    pageAt,
   };
   if (result.status !== 'ok')
     return block({
@@ -302,8 +309,7 @@ export function projectsBlock({ result, at, onRetry }) {
         el(
           'div',
           { class: 'dash-meter-figure' },
-          p.tasks ? el('strong', {}, percent(p.completed, p.tasks)) : null,
-          el('span', {}, p.tasks ? p.completed + ' de ' + p.tasks : ''),
+          p.tasks ? el('strong', {}, p.completed + ' de ' + p.tasks) : null,
           p.overdue
             ? el('span', { class: 'dash-flag' }, plural(p.overdue, 'vencido', 'vencidos'))
             : null,
@@ -331,7 +337,7 @@ export function projectsBlock({ result, at, onRetry }) {
 }
 
 // Cartera: the next payment due, and how much of this month's outflows is paid.
-export function carteraBlock({ result, at, day, onRetry }) {
+export function carteraBlock({ result, at, pageAt = null, day, onRetry }) {
   const base = {
     id: 'dash-cartera-title',
     title: 'Cartera del mes',
@@ -339,6 +345,7 @@ export function carteraBlock({ result, at, day, onRetry }) {
     linkText: 'Ver Cartera',
     source: 'Cartera · este equipo',
     at,
+    pageAt,
   };
   if (result.status !== 'ok')
     return block({
@@ -458,7 +465,7 @@ export function carteraBlock({ result, at, day, onRetry }) {
 }
 
 // Career: applications per stage in pipeline order, and the next follow-up.
-export function careerBlock({ result, at, realm, onRetry }) {
+export function careerBlock({ result, at, pageAt = null, realm, onRetry }) {
   const source = realm === 'examples' ? 'Career · ejemplos ficticios' : 'Career · solo lectura';
   const base = {
     id: 'dash-career-title',
@@ -466,6 +473,7 @@ export function careerBlock({ result, at, realm, onRetry }) {
     href: '#/career/applications',
     linkText: 'Ver candidaturas',
     source,
+    pageAt,
   };
   if (result.status !== 'ok' || result.value.status !== 'available')
     return block({
@@ -506,8 +514,6 @@ export function careerBlock({ result, at, realm, onRetry }) {
     ),
     orderedBars(rows, { caption: 'Postulaciones por etapa' }),
   ];
-  if (rows.some((r) => r.muted))
-    body.push(el('p', { class: 'dash-note' }, 'En gris, las que ya cerraron.'));
   if (v.truncated)
     body.push(
       el(

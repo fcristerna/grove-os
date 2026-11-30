@@ -1,0 +1,563 @@
+/* Depuración visual. Loaded last, it only removes or quiets: same identity
+   (Fraunces, Geist, vino, light ground), fewer boxes, one tab language, two radii.
+   Surfaces: a box only for what is used as one unit (Continuar, forms, the month
+   calendar, the week grid, menus). Everything else sits on the page with space and
+   a hairline. */
+:root {
+  --ui-control: 8px;
+  --ui-surface: 12px;
+  --ui-line: #e4ddd8;
+  --ui-ink: #191414;
+  --ui-quiet: #625c66;
+  --ui-wine: #6f0303;
+}
+
+/* Two radii: controls and surfaces. */
+.primary,
+.secondary,
+button.primary,
+button.secondary,
+a.primary,
+a.secondary,
+.workspace :is(button, a).primary,
+.ops :is(button, a).primary,
+.workspace .secondary,
+.ops .secondary,
+.shell-capture.ui-capture,
+.workspace-search-launch,
+.account-menu .system-menu-link,
+input:not([type='checkbox']):not([type='radio']),
+select,
+textarea {
+  border-radius: var(--ui-control);
+}
+.home-desk .workspace-now,
+form.workspace-editor,
+form.workspace-form,
+form.ops-form,
+.study-month,
+.workspace-week-grid,
+.account-menu,
+.dash-failed {
+  border-radius: var(--ui-surface);
+}
+
+/* Wide screens: the sidebar and the heading already say where you are; the top bar
+   keeps the path only on subpages. Hidden visually, still read by assistive tech. */
+@media (min-width: 881px) {
+  html:not([data-ui-subpage]) .surface-location #surface-title {
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* The global "Crear pendiente" yields to an in-page create with context, and to forms. */
+html[data-ui-own-create] #shell-capture {
+  display: none;
+}
+
+/* One tab language. Level 1, the views of a section: underline in vino. */
+.workspace .workspace-nav {
+  gap: 0 1.35rem;
+  padding-bottom: 0;
+  border-bottom: 1px solid var(--ui-line);
+}
+.workspace .workspace-nav > a,
+.workspace .workspace-nav > button {
+  margin-bottom: -1px;
+  padding: 0.6rem 0 0.55rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ui-quiet);
+  font-weight: 500;
+}
+.workspace .workspace-nav > .is-current,
+.workspace .workspace-nav > a[aria-current='page'] {
+  border-bottom-color: var(--ui-wine);
+  background: none;
+  box-shadow: none;
+  color: var(--ui-ink);
+  font-weight: 550;
+}
+.workspace .workspace-nav > a:hover,
+.workspace .workspace-nav > button:hover {
+  color: var(--ui-ink);
+  border-bottom-color: #cfc2be;
+  background: none;
+}
+.study-area.workspace .workspace-nav a {
+  color: var(--ui-quiet);
+}
+.agenda-toolbar .ops-tabs > a {
+  border-radius: 0;
+}
+/* Level 2, filters inside a view: text only, the current one in vino. */
+.workspace .workspace-filters > a,
+.ops .ops-tabs > a {
+  padding: 0.6rem 0.55rem;
+  border-bottom-color: transparent;
+  color: var(--ui-quiet);
+  background: none;
+}
+.workspace .workspace-filters > a.is-current,
+.ops .ops-tabs > a.is-current {
+  border-bottom-color: transparent;
+  color: var(--ui-wine);
+  font-weight: 600;
+  background: none;
+}
+.workspace .workspace-filters > a:hover,
+.ops .ops-tabs > a:hover {
+  background: none;
+  color: var(--ui-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.workspace .workspace-filters > a:first-child,
+.ops .ops-tabs > a:first-child {
+  padding-left: 0;
+}
+/* Except the view switch of Agenda (Día, Semana, Mes), which is level 1. */
+.ops .agenda-toolbar .ops-tabs > a {
+  padding: 0.6rem 0 0.55rem;
+  margin-right: 1.2rem;
+  border-bottom: 2px solid transparent;
+}
+.ops .agenda-toolbar .ops-tabs > a.is-current {
+  border-bottom-color: var(--ui-wine);
+  color: var(--ui-ink);
+  font-weight: 550;
+}
+.ops .agenda-toolbar .ops-tabs > a:hover {
+  text-decoration: none;
+  border-bottom-color: #cfc2be;
+}
+/* Atención: period and source on one line. */
+.ui-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+  margin: 0.6rem 0 0.4rem;
+  border-bottom: 1px solid var(--ui-line);
+}
+.ui-filter-row .ops-tabs {
+  margin: 0;
+}
+
+/* Quiet refresh. */
+.ops-heading button[data-day-action='refresh'],
+.ops-heading > button.secondary {
+  min-height: 44px;
+  padding: 0.4rem 0;
+  border: 0;
+  background: none;
+  color: var(--ui-quiet);
+  font-weight: 500;
+}
+.ops-heading button[data-day-action='refresh']:hover,
+.ops-heading > button.secondary:hover {
+  background: none;
+  color: var(--ui-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Section faces: every list view of a section uses the same Fraunces title. */
+.study-area .workspace-heading h1 {
+  font: 480 clamp(2.2rem, 3.6vw, 3.6rem)/1.08 var(--brand);
+  letter-spacing: -0.055em;
+}
+
+/* Lists, facts, toolbars and empty states sit on the page. */
+.workspace .workspace-rows {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+.workspace .workspace-rows > li:last-child {
+  border-bottom: 1px solid var(--ui-line);
+}
+.workspace .workspace-rows.task-register > li {
+  padding-left: 0;
+  padding-right: 0;
+}
+.task-register-head {
+  padding-left: 0;
+  padding-right: 0;
+  background: none;
+  border-bottom: 1px solid var(--ui-line);
+  border-radius: 0;
+  color: var(--ui-quiet);
+}
+.workspace-facts,
+.ops-facts {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.career-toolbar {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.workspace-empty,
+.ops-empty {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 1.2rem 0;
+  box-shadow: none;
+}
+.workspace[data-area='personal'] .workspace-related .ui-row-area[data-area='personal'],
+.workspace[data-area='studies'] .workspace-related .ui-row-area[data-area='studies'],
+.workspace[data-area='studio'] .workspace-related .ui-row-area[data-area='studio'] {
+  display: none;
+}
+
+/* Filters that fold on phones. On wider screens they are always open and the control is not shown. */
+details.ui-filters > summary {
+  display: none;
+}
+.ui-filters-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+}
+.ops-filters .ui-filters-body > .ops-field {
+  flex: 1 1 9rem;
+  max-width: 14rem;
+}
+.workspace-filter-tools .ui-filters-body > .workspace-field {
+  flex: 0 1 auto;
+}
+
+/* Inicio: four numbers in one quiet strip. */
+.dash-block--pulse .dash-block-head {
+  justify-content: flex-end;
+  margin-bottom: 0.25rem;
+}
+.dash-block--pulse .dash-block-head h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.dash-pulse-grid {
+  gap: 0;
+  border-block: 1px solid var(--ui-line);
+}
+.dash-stat {
+  padding: 0.95rem 1.2rem 1rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.dash-stat + .dash-stat {
+  border-left: 1px solid var(--ui-line);
+}
+.dash-stat:first-child {
+  padding-left: 0;
+}
+.dash-stat:hover {
+  background: none;
+}
+.dash-stat:hover .dash-stat-label {
+  color: var(--ui-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.dash-stat[data-flag='true'] .dash-stat-value {
+  color: #7a1626;
+}
+.dash-stat[data-zero='true'] .dash-stat-value {
+  color: var(--ui-quiet);
+  font-weight: 500;
+}
+/* Block heads: title left, then the table control and the link. */
+.dash-block-head {
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+}
+.dash-block-head h2 {
+  margin-right: auto;
+}
+.home-desk .home-week-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.9rem;
+}
+.home-desk .home-week-heading > div {
+  margin-right: auto;
+}
+.ui-head-tools {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0.2rem 0.9rem;
+  margin-left: auto;
+}
+.ui-table-toggle {
+  appearance: none;
+  min-height: 32px;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: 500 0.8rem/1.3 var(--body);
+  color: var(--ui-quiet);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.22em;
+}
+.ui-table-toggle:hover {
+  color: var(--ui-ink);
+  text-decoration-color: currentColor;
+}
+.ui-table-toggle[aria-expanded='true'] {
+  color: var(--ui-wine);
+}
+.ui-table-toggle:focus-visible {
+  outline: 2px solid var(--ui-wine);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.ui-table-region {
+  margin-top: 0.75rem;
+  font-size: 0.82rem;
+}
+.ui-table-region[hidden] {
+  display: none;
+}
+/* Panels inside blocks lose their tint; the figures carry the weight. */
+.dash-next {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+.dash-empty {
+  padding: 0;
+  background: none;
+}
+/* Continuar row: the overdue list beside it reads like the other block heads. */
+.home-desk .workspace-home-context section {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.home-desk .workspace-overdue .workspace-section-head {
+  align-items: baseline;
+  margin-bottom: 0.4rem;
+}
+.home-desk .workspace-overdue h2 {
+  margin: 0;
+  font: 530 clamp(1.22rem, 1.8vw, 1.58rem)/1.2 var(--brand);
+  letter-spacing: -0.035em;
+  color: var(--ui-ink);
+}
+.home-desk .workspace-overdue .workspace-context-list li {
+  margin: 0;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--ui-line);
+}
+.home-desk .workspace-overdue .workspace-context-list a {
+  font-size: 0.95rem;
+  font-weight: 550;
+}
+.home-desk .workspace-now .workspace-tags > span:first-child {
+  color: #594d54;
+  font-weight: 500;
+}
+.home-desk .workspace-now .workspace-tags > span[data-strong] {
+  color: var(--home-wine);
+  font-weight: 600;
+}
+/* The week: columns use the height of their tab. */
+.home-desk .home-week-strip button {
+  min-height: 128px;
+}
+.dash-day-columns {
+  width: min(44px, 100%);
+}
+.dash-week-legend {
+  margin-bottom: 0.5rem;
+}
+/* One stamp for the page. */
+.ui-home-stamp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+  margin: 2.4rem 0 0;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--ui-line);
+  font-size: 0.8rem;
+  color: var(--ui-quiet);
+}
+.ui-home-stamp time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cartera: totals in one line. */
+.ops-finance-summary {
+  margin: 0.6rem 0 1.2rem;
+  padding: 0;
+  border: 0;
+}
+.ops-money-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 2.4rem;
+}
+.ops-money-totals li {
+  padding: 0;
+}
+.ops-money-totals strong {
+  font: 560 1.35rem/1.3 var(--body);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Week planning: one quiet "Cambiar día" per card; days read as written. */
+.workspace-day h2,
+.workspace-day h3 {
+  text-transform: none;
+}
+.workspace-day h2::first-letter,
+.workspace-day h3::first-letter {
+  text-transform: uppercase;
+}
+details.ui-plan-change {
+  margin-top: 0.35rem;
+}
+details.ui-plan-change > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.84rem;
+  font-weight: 550;
+  color: var(--ui-wine);
+}
+details.ui-plan-change > summary::-webkit-details-marker {
+  display: none;
+}
+details.ui-plan-change > summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+details.ui-plan-change[open] > summary {
+  color: var(--ui-ink);
+}
+.workspace-plan-inbox-rows .workspace-plan-control {
+  flex: 0 0 17rem;
+}
+.workspace-plan-inbox-rows .workspace-plan-control button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+@media (max-width: 1100px) {
+  .dash-stat:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .dash-stat:nth-child(n + 3) {
+    border-top: 1px solid var(--ui-line);
+  }
+}
+@media (max-width: 700px) {
+  details.ui-filters {
+    flex-basis: 100%;
+  }
+  details.ui-filters > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0 0.95rem;
+    cursor: pointer;
+    list-style: none;
+    border: 1px solid var(--input);
+    border-radius: var(--ui-control);
+    background: var(--card);
+    font: 500 0.875rem/1 var(--body);
+    color: var(--ui-ink);
+  }
+  details.ui-filters > summary::-webkit-details-marker {
+    display: none;
+  }
+  details.ui-filters[open] > summary {
+    margin-bottom: 0.8rem;
+  }
+  .ui-filters-body {
+    display: grid;
+    gap: 0.8rem;
+  }
+  .ops-filters .ui-filters-body > .ops-field {
+    max-width: none;
+  }
+  .workspace .workspace-filters,
+  .ops .ops-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .workspace .workspace-filters > a,
+  .ops .ops-tabs > a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .ui-filter-row {
+    display: block;
+  }
+  .home-desk .dash-side {
+    margin-top: 1.8rem;
+  }
+  .ops-money-totals {
+    gap: 0.3rem 1.6rem;
+  }
+  .ops-money-totals strong {
+    font-size: 1.15rem;
+  }
+  .home-desk .home-week-strip button {
+    min-height: 116px;
+  }
+  .workspace-plan-inbox-rows .workspace-plan-control {
+    flex-basis: auto;
+  }
+}
+@media (forced-colors: active) {
+  .workspace .workspace-nav > .is-current,
+  .workspace .workspace-nav > a[aria-current='page'],
+  .ops .agenda-toolbar .ops-tabs > a.is-current {
+    border-bottom-color: Highlight;
+  }
+  .workspace .workspace-filters > a.is-current,
+  .ops .ops-tabs > a.is-current {
+    color: LinkText;
+    text-decoration: underline;
+  }
+  .dash-stat + .dash-stat,
+  .dash-pulse-grid {
+    border-color: CanvasText;
+  }
+  details.ui-filters > summary {
+    border-color: ButtonText;
+  }
+}

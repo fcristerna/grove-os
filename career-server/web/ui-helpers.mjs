@@ -26,6 +26,22 @@ export function loadingState({ el, title, heading = 'Tu espacio', message }) {
     loadingInline(el, message),
   );
 }
+// On phones the secondary filters fold under one "Filtros" control; on wider
+// screens they stay open and the control is not shown (CSS). One listener for all.
+const wideFilters = typeof matchMedia === 'function' ? matchMedia('(min-width: 701px)') : null;
+wideFilters?.addEventListener('change', () => {
+  for (const box of document.querySelectorAll('details.ui-filters')) box.open = wideFilters.matches;
+});
+export function collapseFilters(el, nodes, { active = 0 } = {}) {
+  const box = el(
+    'details',
+    { class: 'ui-filters' },
+    el('summary', {}, active ? 'Filtros (' + active + ')' : 'Filtros'),
+    el('div', { class: 'ui-filters-body' }, ...nodes),
+  );
+  box.open = Boolean(wideFilters?.matches);
+  return box;
+}
 export function revealField(field) {
   if (!field) return;
   for (let node = field.parentElement; node; node = node.parentElement)

@@ -17,17 +17,12 @@ import candidate
 COORD = candidate.CONTROL
 WORK = Path(__file__).resolve().parents[3]
 APP = candidate.APP
-# Release manifest of the installed v0.18 Lab (sealed 2026-11-26) that v0.19 starts from.
-BASE_PIN = 'a8434140162aca4c898a5dd353cfbe19194d2f2c3d29ce4c93e99ff8c49a23e9'
+# Release manifest of the installed v0.19 Lab (sealed 2026-11-29) that v0.20 starts from.
+BASE_PIN = '8ea27e67efecaaf33e46c978d5ea3ccf40b38ea4fb6ef5c0fa2be5699cb88f10'
 PYTHON = candidate.PYTHON
 ENTRY = 'demos/os-lab/control/launcher.py'
-# Files v0.19 adds to the v0.18 seal. Build-time tooling stays outside the operator's runtime.
-ADDITIONS = (
-    'demos/os-lab/control/candidate.py',
-    'demos/os-lab/career-server/web/charts.mjs',
-    'demos/os-lab/career-server/web/insights.mjs',
-    'demos/os-lab/career-server/web/insights.css',
-)
+# Files v0.20 adds to the v0.19 seal. Build-time tooling stays outside the operator's runtime.
+ADDITIONS = ('demos/os-lab/career-server/web/polish.css',)
 _L = candidate.LABEL
 WRAPPERS = {
     'Abrir ' + _L: 'open_owner',

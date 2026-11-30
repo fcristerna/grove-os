@@ -169,7 +169,27 @@ export function createShell() {
       surfaceParent.textContent = labels[parentKey];
     }
     surfaceTitle.textContent = detail || section;
-    document.documentElement.toggleAttribute('data-section-cover', sectionCovers.has(key) && !view);
+    const parts = (location.hash.slice(2).split('?')[0] || 'home').split('/');
+    const record = parts.some(
+      (part) => /^[0-9a-f-]{36}$/i.test(part) || part === 'new' || part === 'edit',
+    );
+    // Every list view of a section uses the section face; records and forms keep the reading face.
+    const listView =
+      !record &&
+      ((sectionCovers.has(key) && !view) ||
+        key === 'studio' ||
+        (key === 'career' && ['applications', 'targets'].includes(view) && parts.length === 2));
+    document.documentElement.toggleAttribute('data-section-cover', listView);
+    // The top bar repeats the heading on wide screens; it keeps only the path on subpages.
+    document.documentElement.toggleAttribute('data-ui-subpage', Boolean(parentKey));
+    // The global "Crear pendiente" yields to an in-page create that carries context, and to forms.
+    const ownCreate =
+      (record && parts.some((part) => part === 'new' || part === 'edit')) ||
+      ((key === 'studies' || key === 'studio') &&
+        (!view || view === 'tasks' || view === 'projects')) ||
+      key === 'plan' ||
+      (key === 'projects' && record);
+    document.documentElement.toggleAttribute('data-ui-own-create', ownCreate);
     const task =
       key === 'tasks' && (!view || view === 'new') ? workspaceRoute(location.hash) : null;
     const contextual =

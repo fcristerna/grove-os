@@ -10,8 +10,8 @@ not follow and which directory custody checks refuse.
 
 from pathlib import Path
 
-LABEL = 'v0.19'
-GOAL = 'OS-v0.19-INICIO-VISUAL'
+LABEL = 'v0.20'
+GOAL = 'OS-v0.20-DEPURACION-VISUAL'
 
 _HOME = Path('/Users/owner')
 _PERSONAL = _HOME / 'Documents/trabajo/grove/personal'
@@ -21,18 +21,20 @@ _SUPPORT = _HOME / 'Library/Application Support'
 CONTROL = _PERSONAL / 'grove-os/work/os-lab-20261129'
 WORKTREE = _PERSONAL / '.review-worktrees/os-lab-20261129'
 # Installed release and its private data, separate from every other candidate.
-APP = _SUPPORT / 'Grove OS v0.19 Lab App'
-DATA = _SUPPORT / 'Grove OS v0.19 Lab'
+APP = _SUPPORT / 'Grove OS v0.20 Lab App'
+DATA = _SUPPORT / 'Grove OS v0.20 Lab'
 # Career private source: read-only, through its reader key only.
 CAREER_SOURCE = _SUPPORT / 'Grove OS Career/source'
 # Loopback ports of the per-realm Node servers.
-PORTS = {'owner': 19988, 'examples': 19989}
+PORTS = {'owner': 19990, 'examples': 19991}
 # The Owner realm of this candidate holds real records, so Career is read from its source.
 CAREER_FOR_OWNER = True
 
 # The one real Owner admitted for a single read-only copy into this candidate.
 # Chosen on 2026-11-29 from metadata and receipts only: v0.12 holds the newest
 # parity copy of the legacy Owner (2026-11-24) and no store changed since.
+# Rechecked for v0.20 the same day: the v0.19 Owner is an untouched parity copy of
+# v0.12 (no store written after its 19:05 import), so v0.12 stays the admitted source.
 REAL_SOURCE = {
     'kind': 'v0.12',
     'context': _SUPPORT / 'Grove OS v0.12/contexts/owner',

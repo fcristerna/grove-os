@@ -68,7 +68,7 @@ export function createAreas({ content, api, epoch, el, title, p, link }) {
           row.entity === 'task'
             ? p(
                 [
-                  taskStatuses[row.status],
+                  row.status !== 'pending' ? taskStatuses[row.status] : null,
                   row.plannedDate ? 'Planeada ' + dateLabel(row.plannedDate) : null,
                   row.dueDate ? 'Vence ' + dateLabel(row.dueDate) : null,
                 ]
@@ -115,7 +115,10 @@ export function createAreas({ content, api, epoch, el, title, p, link }) {
         anchor,
         details.length ? E('p', { class: 'workspace-meta study-dates' }, ...details) : null,
       );
-      const status = E('span', { class: 'study-status' }, taskStatuses[record.status]);
+      const status =
+        record.status !== 'pending'
+          ? E('span', { class: 'study-status' }, taskStatuses[record.status])
+          : null;
       const row = E(
         'li',
         { 'data-workspace-record': record.id, 'data-version': record.version },
@@ -356,17 +359,19 @@ export function createAreas({ content, api, epoch, el, title, p, link }) {
     const nav = E(
       'nav',
       { class: 'workspace-nav', 'aria-label': name },
-      ...sections[r.area].map(([key, label]) =>
-        E(
-          'a',
-          {
-            href: href(r.area, key),
-            class: r.view === key ? 'is-current' : '',
-            'aria-current': r.view === key ? 'page' : null,
-          },
-          label,
+      ...sections[r.area]
+        .filter(([key]) => key !== 'schedule' || r.view === 'schedule')
+        .map(([key, label]) =>
+          E(
+            'a',
+            {
+              href: href(r.area, key),
+              class: r.view === key ? 'is-current' : '',
+              'aria-current': r.view === key ? 'page' : null,
+            },
+            label,
+          ),
         ),
-      ),
     );
     const header = E('header', { class: 'workspace-heading' }, E('div', {}, title(name)));
     const root = E(
@@ -386,7 +391,6 @@ export function createAreas({ content, api, epoch, el, title, p, link }) {
       ),
       action('Ver información', '#/information'),
     );
-    if (!study) root.append(disclosure);
     const loading = loadingInline(E, 'Consultando…');
     root.append(loading);
     const read = async (entity, limit, filters = {}) =>
@@ -508,7 +512,6 @@ export function createAreas({ content, api, epoch, el, title, p, link }) {
       );
     } finally {
       loading.remove();
-      if (study && current()) root.append(disclosure);
     }
     if (focusTitle && current()) content.querySelector('#main-title')?.focus();
   }

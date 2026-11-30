@@ -379,11 +379,12 @@ export function createCareer({ content, api, epoch, session, el, title, p, link,
       r.params.get('filter') ?? '',
     );
     archive.input.addEventListener('change', () => change('filter', archive.input.value));
+    const nothing = value.total === 0 && !cursor && !track && !filters.archived;
     root.append(
       E(
         'div',
         { class: 'career-toolbar' },
-        E('div', { class: 'workspace-filters' }, trackField.node, archive.node),
+        nothing ? null : E('div', { class: 'workspace-filters' }, trackField.node, archive.node),
         canWrite() ? link('Nuevo objetivo', '#/career/targets/new', 'primary') : null,
       ),
     );
@@ -420,17 +421,16 @@ export function createCareer({ content, api, epoch, session, el, title, p, link,
               {},
               filters.archived ? 'No hay objetivos archivados' : '¿Qué empresa quieres explorar?',
             ),
-            p(
-              'Guarda una empresa y un próximo paso. Una candidatura aparecerá cuando exista y esté registrada en su fuente.',
-            ),
+            p('Guarda una empresa y un próximo paso.'),
           ),
     );
-    root.append(
-      p(
-        'Mostrando ' + value.items.length + ' de ' + value.total + ' objetivos.',
-        'workspace-page-count',
-      ),
-    );
+    if (value.total > value.items.length || cursor)
+      root.append(
+        p(
+          'Mostrando ' + value.items.length + ' de ' + value.total + ' objetivos.',
+          'workspace-page-count',
+        ),
+      );
     if (value.nextCursor) {
       const params = new URLSearchParams(r.params);
       params.set('cursor', value.nextCursor);
@@ -586,7 +586,6 @@ export function createCareer({ content, api, epoch, session, el, title, p, link,
           'Ubicación de interés': record.interestLocation ?? 'Sin definir',
           Vacante: 'Por identificar',
           Candidatura: 'No registrada a partir de este objetivo',
-          'Versión guardada': String(record.version),
         }).flatMap(([k, v]) => [E('dt', {}, k), E('dd', {}, v)]),
       ),
       E(
@@ -677,7 +676,7 @@ export function createCareer({ content, api, epoch, session, el, title, p, link,
   }
   async function applications(root, id) {
     const value = await readCareerApplications(api);
-    root.append(p('Fuente de candidaturas · Sólo lectura', 'workspace-origin'));
+    root.append(p('Solo lectura', 'workspace-origin'));
     if (value.status !== 'available') {
       root.append(
         E(
@@ -715,7 +714,6 @@ export function createCareer({ content, api, epoch, session, el, title, p, link,
             Ciudad: row.opportunity.city || 'Sin registrar',
             País: row.opportunity.country || 'Sin registrar',
             'Enviada el': row.applied_at ? dateLabel(row.applied_at.slice(0, 10)) : 'Sin registrar',
-            'Versión de la fuente': String(row.version),
           }).flatMap(([k, v]) => [E('dt', {}, k), E('dd', {}, v)]),
         ),
         E(
@@ -780,9 +778,7 @@ export function createCareer({ content, api, epoch, session, el, title, p, link,
         : r.parts[2] === 'new'
           ? 'Nuevo objetivo'
           : 'Career',
-      r.parts[1] === 'applications'
-        ? 'Consulta tu seguimiento registrado.'
-        : 'Explora opciones y decide un próximo paso.',
+      null,
     );
     root.append(loadingInline(E, 'Consultando…'));
     try {

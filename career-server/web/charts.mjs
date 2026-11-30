@@ -31,9 +31,9 @@ function columnPath(x, width, top, base) {
 
 // Two columns for one day (planned, due) on a shared week scale.
 export function dayColumns(planned, due, max) {
-  const width = 38,
-    height = 46,
-    bar = 10,
+  const width = 44,
+    height = 66,
+    bar = 13,
     gap = 2,
     base = height - 1;
   const left = (width - (bar * 2 + gap)) / 2;
@@ -162,6 +162,46 @@ export function tableView(caption, headers, rows) {
   );
 }
 
+// The table twin opens from a small "Tabla" control beside the block heading.
+// Same table, same caption; the control names what it opens (label in name).
+let tableSerial = 0;
+export function liftTables(head, scope) {
+  for (const view of [...scope.querySelectorAll(':scope > details.dash-table-view')]) {
+    const table = view.querySelector('table'),
+      caption = table.querySelector('caption')?.textContent ?? 'datos';
+    const id = 'ui-table-' + ++tableSerial;
+    const region = html('div', { id, class: 'ui-table-region', hidden: '' }, table);
+    const toggle = html(
+      'button',
+      {
+        type: 'button',
+        class: 'ui-table-toggle',
+        'aria-expanded': 'false',
+        'aria-controls': id,
+        'aria-label': 'Tabla: ' + caption,
+      },
+      'Tabla',
+    );
+    toggle.addEventListener('click', () => {
+      const open = region.hidden;
+      region.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? 'Ocultar tabla' : 'Tabla';
+      toggle.setAttribute('aria-label', (open ? 'Ocultar tabla: ' : 'Tabla: ') + caption);
+    });
+    view.replaceWith(region);
+    // Toggle and link travel together when the heading wraps.
+    let tools = head.querySelector(':scope > .ui-head-tools');
+    if (!tools) {
+      tools = html('span', { class: 'ui-head-tools' });
+      const link = head.querySelector(':scope > a');
+      if (link) tools.append(link);
+      head.append(tools);
+    }
+    tools.prepend(toggle);
+  }
+}
+
 // One shared tooltip per page: follows hover and keyboard focus, hidden from
 // assistive tech because the same text is the target's accessible name.
 let tip = null;
@@ -221,7 +261,15 @@ export function freshness(source, at, prefix = 'Actualizado ') {
   );
 }
 
+export function updatedAt(at) {
+  const time = at instanceof Date && Number.isFinite(at.getTime()) ? at : null;
+  return time
+    ? html('time', { datetime: time.toISOString() }, 'Actualizado ' + clock.format(time))
+    : html('span', {}, 'Sin hora de actualización');
+}
+
 // A block frame. state: 'ready' | 'empty' | 'failed'. "Sin datos" and "falló" never look alike.
+// With pageAt, the source line appears only on failure or when this block's time differs.
 export function block({
   id,
   kind = '',
@@ -230,6 +278,7 @@ export function block({
   linkText = 'Abrir',
   source,
   at,
+  pageAt = null,
   state,
   message,
   onRetry,
@@ -272,8 +321,10 @@ export function block({
       ),
     );
   } else root.append(...body);
-  root.append(
-    state === 'failed' ? freshness(source, at, 'Último intento ') : freshness(source, at),
-  );
+  liftTables(head, root);
+  const distinct =
+    !(pageAt instanceof Date) || !(at instanceof Date) || Math.abs(at - pageAt) > 300000;
+  if (state === 'failed') root.append(freshness(source, at, 'Último intento '));
+  else if (distinct) root.append(freshness(source, at));
   return root;
 }

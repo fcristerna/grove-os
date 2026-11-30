@@ -9,7 +9,7 @@ import {
   dateLabel,
   recordHref,
 } from './workspace-domain.mjs';
-import { dayColumns, attachTooltip, tableView, freshness } from './charts.mjs';
+import { dayColumns, attachTooltip, tableView, liftTables } from './charts.mjs';
 const compact = (...nodes) => nodes.filter((n) => n !== null && n !== undefined && n !== false);
 export function workspaceTaskSummary({
   value,
@@ -44,7 +44,6 @@ export function workspaceTaskSummary({
   }
   validatePage(value, 'task');
   const items = area ? value.items.filter((t) => t.area === area) : value.items;
-  root.append(E('p', { class: 'workspace-origin' }, 'Creados aquí · Guardados en este equipo'));
   root.append(
     items.length
       ? E(
@@ -127,18 +126,20 @@ export function mountWorkspaceHome({
     node.addEventListener('click', click);
     return node;
   };
+  const meta = (t) =>
+    [
+      t.status !== 'pending' ? taskStatuses[t.status] : null,
+      t.plannedDate ? 'Planeada ' + dateLabel(t.plannedDate) : null,
+      t.dueDate ? 'Vence ' + dateLabel(t.dueDate) : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
   const row = (t) =>
     E(
       'li',
       { 'data-workspace-record': t.id, 'data-version': String(t.version) },
       a(t.title, recordHref('task', t.id)),
-      E(
-        'span',
-        { class: 'workspace-meta' },
-        taskStatuses[t.status] +
-          (t.plannedDate ? ' · Planeada ' + dateLabel(t.plannedDate) : '') +
-          (t.dueDate ? ' · Vence ' + dateLabel(t.dueDate) : ''),
-      ),
+      E('span', { class: 'workspace-meta' }, meta(t)),
     );
   const partialNext = ['todayTasks', 'overdueTasks', 'unplannedTasks'].some(
     (key) => value[key].total > value[key].items.length,
@@ -160,8 +161,10 @@ export function mountWorkspaceHome({
         E(
           'div',
           { class: 'workspace-tags' },
-          E('span', {}, taskStatuses[focal.status]),
-          focal.priority === 'high' ? E('span', {}, 'Prioridad alta') : null,
+          focal.status !== 'pending'
+            ? E('span', { 'data-strong': '' }, taskStatuses[focal.status])
+            : null,
+          focal.priority === 'high' ? E('span', { 'data-strong': '' }, 'Prioridad alta') : null,
           focal.plannedDate ? E('span', {}, 'Planeada ' + dateLabel(focal.plannedDate)) : null,
           focal.dueDate ? E('span', {}, 'Vence ' + dateLabel(focal.dueDate)) : null,
         ),
@@ -175,9 +178,7 @@ export function mountWorkspaceHome({
         'div',
         { class: 'workspace-empty' },
         E('h3', {}, partialNext ? 'Revisa tus próximos pasos' : 'No hay pendientes para retomar'),
-        canWrite
-          ? button('Crear pendiente', onCapture, 'primary')
-          : a('Abrir pendientes', '#/tasks', 'workspace-text-link'),
+        canWrite ? null : a('Abrir pendientes', '#/tasks', 'workspace-text-link'),
       );
   main.append(
     E(
@@ -192,51 +193,33 @@ export function mountWorkspaceHome({
       focalContent,
     ),
   );
-  const rest = value.todayTasks.items.filter((t) => t.id !== focal?.id).slice(0, 4);
-  const todaySection = rest.length
-    ? E(
-        'section',
-        { 'aria-labelledby': 'workspace-today-title', class: 'workspace-today' },
-        E(
-          'div',
-          { class: 'workspace-section-head' },
-          E('h2', { id: 'workspace-today-title' }, 'Para hoy'),
-          a('Ver todos', '#/tasks?day=' + day, 'workspace-text-link'),
-        ),
-        E('ul', { class: 'workspace-home-rows' }, ...rest.map(row)),
-      )
-    : null;
-  const context = value.overdueTasks.total
+  const overdue = value.overdueTasks.items.filter((t) => t.id !== focal?.id).slice(0, 3),
+    overdueTotal = value.overdueTasks.total;
+  const context = overdue.length
     ? E(
         'aside',
-        { class: 'workspace-home-context', 'aria-label': 'Vencimientos' },
+        { class: 'workspace-home-context', 'aria-labelledby': 'workspace-overdue-title' },
         E(
           'section',
           { class: 'workspace-overdue' },
-          E('h2', {}, 'Vencimientos por revisar'),
           E(
-            'p',
-            {},
-            value.overdueTasks.total +
-              ' ' +
-              (value.overdueTasks.total === 1 ? 'pendiente vencido' : 'pendientes vencidos'),
+            'div',
+            { class: 'workspace-section-head' },
+            E('h2', { id: 'workspace-overdue-title' }, 'Vencidos'),
+            a(
+              overdueTotal > overdue.length ? 'Ver los ' + overdueTotal : 'Revisar',
+              '#/attention',
+              'workspace-text-link',
+            ),
           ),
-          E(
-            'ul',
-            { class: 'workspace-context-list' },
-            ...value.overdueTasks.items
-              .filter((t) => t.id !== focal?.id)
-              .slice(0, 3)
-              .map(row),
-          ),
-          a('Ver pendientes', '#/tasks', 'workspace-text-link'),
+          E('ul', { class: 'workspace-context-list' }, ...overdue.map(row)),
         ),
       )
     : null;
-  // Today's list and the overdue review share the column beside Continuar.
-  if (todaySection || context) {
+  // Overdue work shares the row with Continuar; today's list is the day panel of the week.
+  if (context) {
     main.classList.add('ui-with-today');
-    main.append(E('div', { class: 'dash-side' }, todaySection, context));
+    main.append(E('div', { class: 'dash-side' }, context));
   }
   const days = Array.from({ length: 7 }, (_, i) => plusDays(start, i));
   const week = E(
@@ -267,11 +250,6 @@ export function mountWorkspaceHome({
         { class: 'dash-legend dash-week-legend' },
         E('li', {}, E('i', { class: 'dash-key', 'data-series': 'planned' }), 'Planeado'),
         E('li', {}, E('i', { class: 'dash-key', 'data-series': 'due' }), 'Vence'),
-        E(
-          'li',
-          { class: 'dash-scale' },
-          peak ? 'El día más cargado tiene ' + peak : 'Sin fechas esta semana',
-        ),
       ),
     );
   if (weekValue) {
@@ -415,8 +393,7 @@ export function mountWorkspaceHome({
       tablist.append(tab);
     });
     week.append(tablist, panel);
-    const nextPlanned = days.findIndex((date, index) => date > day && byDay[index].length > 0);
-    showDay(rest.length && nextPlanned !== -1 ? nextPlanned : days.indexOf(day));
+    showDay(days.indexOf(day));
     if (partial)
       week.append(
         E(
@@ -465,8 +442,8 @@ export function mountWorkspaceHome({
           d.dueOpen,
         ]),
       ),
-      freshness('Organizar · este equipo', insightsAt),
     );
+  liftTables(week.querySelector('.home-week-heading'), week);
   const projects = E(
     'section',
     { class: 'workspace-project-focus', 'aria-labelledby': 'workspace-project-title' },

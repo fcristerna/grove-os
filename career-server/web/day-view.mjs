@@ -297,7 +297,6 @@ export function createDay({ content, api, epoch, el, title, p, link, announce })
     const root = E(
       'div',
       { class: 'ops', 'data-day-view': current },
-      agenda ? null : nav(current),
       E(
         'header',
         { class: 'ops-heading' },
@@ -309,13 +308,6 @@ export function createDay({ content, api, epoch, el, title, p, link, announce })
         ),
         action,
       ),
-      agenda
-        ? null
-        : E(
-            'p',
-            { class: 'ops-origin' },
-            'Tus registros locales · Sin servicios externos conectados',
-          ),
       pendingNotice(),
     );
     content.replaceChildren(root);
@@ -343,26 +335,26 @@ export function createDay({ content, api, epoch, el, title, p, link, announce })
         )
       : null;
   }
+  function overdueLabel(due, on) {
+    const days = Math.round(
+      (Date.parse(on + 'T12:00:00Z') - Date.parse(due + 'T12:00:00Z')) / 86400000,
+    );
+    return days <= 1 ? 'Venció ayer' : 'Venció hace ' + days + ' días';
+  }
   function itemMeta(item) {
-    const nodes = [
-      E(
-        'span',
-        {},
-        item.sourceType === 'task'
-          ? item.area === 'studies'
-            ? 'Estudios · Captura propia'
-            : 'Pendiente propio'
-          : directions[item.direction] + ' · Registro manual',
-      ),
-    ];
+    const origin =
+      item.sourceType === 'task'
+        ? item.area === 'studies'
+          ? 'Estudios'
+          : null
+        : directions[item.direction];
+    const nodes = origin ? [E('span', {}, origin)] : [];
     if (item.plannedDate) nodes.push(E('span', {}, 'Planeada ' + dateLabel(item.plannedDate)));
     if (item.dueDate) nodes.push(E('span', {}, 'Vence ' + dateLabel(item.dueDate)));
     if (item.sourceType === 'task' && item.priority === 'high')
       nodes.push(E('span', {}, 'Prioridad alta'));
     if (item.sourceType === 'obligation')
-      nodes.push(
-        E('span', {}, money(item.remainingMinor, item.currency) + ' pendiente según tus registros'),
-      );
+      nodes.push(E('span', {}, money(item.remainingMinor, item.currency) + ' pendiente'));
     return E('div', { class: 'ops-item-meta' }, ...nodes);
   }
   function snoozeControl(item, on, refresh) {
@@ -432,7 +424,7 @@ export function createDay({ content, api, epoch, el, title, p, link, announce })
         { class: 'ops-item-top' },
         linkTo(item.title, item.href, 'ops-item-title'),
         item.dueDate && item.dueDate < on
-          ? E('span', { class: 'ops-date-flag' }, 'Fecha por revisar')
+          ? E('span', { class: 'ops-date-flag' }, overdueLabel(item.dueDate, on))
           : null,
       ),
       itemMeta(item),
@@ -505,7 +497,7 @@ export function createDay({ content, api, epoch, el, title, p, link, announce })
   function drawAttention(value, r, wantFocus) {
     const root = frame(
       'Atención',
-      'Lo que merece una decisión, desde tus propios registros.',
+      null,
       'attention',
       button('Actualizar', () => void render({ focusTitle: true }), 'secondary', 'refresh'),
     );
@@ -525,13 +517,10 @@ export function createDay({ content, api, epoch, el, title, p, link, announce })
     root.append(
       ...compact(
         sourceWarnings(value),
-        tabs,
-        sourceFilter(r),
-        E(
-          'p',
-          { class: 'ops-view-count' },
-          items.length + ' avisos mostrados' + (value.truncated ? ' · Vista parcial' : ''),
-        ),
+        E('div', { class: 'ui-filter-row' }, tabs, sourceFilter(r)),
+        value.truncated
+          ? E('p', { class: 'ops-view-count' }, 'Vista parcial · ' + items.length + ' avisos')
+          : null,
         items.length
           ? E(
               'div',
@@ -548,17 +537,7 @@ export function createDay({ content, api, epoch, el, title, p, link, announce })
                   ? 'No hay avisos pospuestos en esta vista.'
                   : 'No hay avisos en esta vista.',
               ),
-              E(
-                'p',
-                {},
-                'Puedes revisar otras fechas o abrir los registros de origen. Las fuentes sin conexión no se cuentan como vacías.',
-              ),
             ),
-        E(
-          'p',
-          { class: 'ops-muted' },
-          'Completar o corregir se hace en el registro original. Posponer sólo cambia cuándo aparece su aviso.',
-        ),
       ),
     );
     sync();
@@ -842,11 +821,6 @@ export function createDay({ content, api, epoch, el, title, p, link, announce })
             ),
           )
         : E('p', { class: 'ops-muted' }, 'Todavía no hay importes capturados aquí.'),
-      E(
-        'p',
-        { class: 'ops-muted' },
-        'Importes según tus registros; las monedas se mantienen separadas.',
-      ),
       linkTo('Abrir Cartera', '#/cartera', 'ops-text-link'),
     );
   }
