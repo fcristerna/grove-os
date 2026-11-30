@@ -1,0 +1,91 @@
+/* A decision appears only when an edited form would be abandoned. */
+.form-leave-dialog {
+  box-sizing: border-box;
+  width: 28rem;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  margin: auto;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: inherit;
+  box-shadow: 0 18px 60px rgb(0 0 0 / 0.14);
+}
+.form-leave-dialog::backdrop {
+  background: rgb(20 20 25 / 0.24);
+}
+.form-leave-dialog h2 {
+  font-family: inherit;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.6rem;
+}
+.form-leave-dialog p {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  max-width: 40ch;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+.form-leave-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+}
+.form-leave-actions button {
+  min-height: 44px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  white-space: normal;
+}
+.form-leave-actions button:focus-visible {
+  outline: 2px solid var(--ring, var(--primary));
+  outline-offset: 3px;
+}
+@media (max-width: 430px) {
+  .form-leave-dialog {
+    padding: 1.25rem;
+  }
+  .form-leave-actions {
+    flex-direction: column-reverse;
+  }
+  .form-leave-actions button {
+    width: 100%;
+  }
+}
+@media (forced-colors: active) {
+  .form-leave-dialog {
+    border: 2px solid CanvasText;
+  }
+  .form-leave-actions button {
+    border: 1px solid ButtonText;
+  }
+}
+
+/* Keep area names intact on narrow screens. The profile keeps its full
+   accessible name and menu; its repeated text yields room to navigation. */
+@media (max-width: 400px) {
+  .surface-header #profile-control .profile-name {
+    display: none;
+  }
+  .surface-header #profile-button {
+    min-width: 44px;
+    justify-content: center;
+  }
+  .surface-header .surface-location {
+    min-width: 0;
+  }
+  .surface-header #surface-title {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>grove os. · Local</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="workspace.css" />
+    <link rel="stylesheet" href="day.css" />
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="navigation.css" />
+    <link rel="stylesheet" href="records.css" />
+    <link rel="stylesheet" href="actions.css" />
+    <link rel="stylesheet" href="leave-dialog.css" />
+    <script type="module" src="app.mjs"></script>
+  </head>
+  <body>
+    <!-- Phosphor Icons 2.1.1; geometry from 2b75f3ad12b420c9504ef05df8d2564a28f8500e. MIT License
+
+Copyright (c) 2023 Phosphor Icons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ -->
+    <a class="skip" href="#main-title">Saltar al contenido principal</a>
+    <header class="surface-header">
+      <div class="header-inner">
+        <a class="brand-link" href="#/home" aria-label="Grove OS, inicio">
+          <svg viewBox="0 0 100 100" role="img" aria-label="Grove OS" class="brand-mark">
+            <path
+              d="M49 5C65 3 80 9 89 22C97 34 97 49 93 63C89 77 79 88 65 94C51 98 36 96 24 88C12 80 6 68 6 54C6 40 11 28 20 19C28 11 39 7 49 5Z"
+              fill="#6f0303"
+            />
+            <path
+              d="M31 20C34.84 20 37.2 22.98 36.46 27.07C35.84 30.66 32.86 32.4 29.02 31.66C25.67 30.91 24.8 27.44 25.79 23.84C26.66 21.36 28.52 20.37 31 20Z"
+              fill="#fdfbfa"
+            />
+            <path
+              d="M22 40L34 36C37 35 39 36 39 38V62C39 69 42 74 47 75C53 77 59 73 62 68C65 64 62 61 57 59L52 56C45 52 44 46 49 40C55 34 66 34 74 37C77 38 78 40 77 42C76 44 74 46 72 48C67 44 61 43 58 46C56 48 59 50 63 52L69 56C77 61 77 69 70 74C61 80 49 80 39 77C29 73 24 68 24 62Z"
+              fill="#fdfbfa"
+            />
+          </svg>
+          <span class="brand-lockup"
+            ><span class="wordmark">grove os<span>.</span></span></span
+          >
+        </a>
+        <button
+          id="navigation-toggle"
+          class="navigation-toggle"
+          type="button"
+          aria-label="Abrir menú de áreas"
+          aria-controls="navigation-panel"
+          aria-expanded="false"
+          hidden
+        >
+          <svg
+            class="ui-icon"
+            data-icon="list"
+            aria-hidden="true"
+            focusable="false"
+            width="24"
+            height="24"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 256 256"
+            fill="currentColor"
+          >
+            <path
+              d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"
+            /></svg
+          ><span>Menú</span>
+        </button>
+        <nav class="surface-location" aria-label="Ubicación">
+          <a id="surface-parent" hidden></a>
+          <span id="surface-title" aria-current="page">Inicio</span>
+        </nav>
+        <a
+          id="shell-capture"
+          class="shell-capture ui-capture"
+          href="#/tasks/new"
+          aria-label="Crear pendiente"
+          hidden
+          ><svg
+            class="ui-icon"
+            data-icon="plus"
+            aria-hidden="true"
+            focusable="false"
+            width="24"
+            height="24"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 256 256"
+            fill="currentColor"
+          >
+            <path
+              d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"
+            /></svg
+          ><span><span class="capture-verb">Crear </span>pendiente</span></a
+        >
+        <div id="profile-control" hidden>
+          <button
+            id="profile-button"
+            aria-label="Abrir menú de Luis"
+            class="profile-button"
+            type="button"
+            popovertarget="account-menu"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-controls="account-menu"
+          >
+            <span class="profile-avatar"
+              ><svg
+                class="ui-icon"
+                data-icon="user-circle"
+                aria-hidden="true"
+                focusable="false"
+                width="24"
+                height="24"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 256 256"
+                fill="currentColor"
+              >
+                <path
+                  d="M224,128a95.76,95.76,0,0,1-31.8,71.37A72,72,0,0,0,128,160a40,40,0,1,0-40-40,40,40,0,0,0,40,40,72,72,0,0,0-64.2,39.37h0A96,96,0,1,1,224,128Z"
+                  opacity="0.2"
+                />
+                <path
+                  d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24ZM74.08,197.5a64,64,0,0,1,107.84,0,87.83,87.83,0,0,1-107.84,0ZM96,120a32,32,0,1,1,32,32A32,32,0,0,1,96,120Zm97.76,66.41a79.66,79.66,0,0,0-36.06-28.75,48,48,0,1,0-59.4,0,79.66,79.66,0,0,0-36.06,28.75,88,88,0,1,1,131.52,0Z"
+                /></svg></span
+            ><span class="profile-name"
+              ><strong>Luis</strong><span id="profile-context">Sesión local privada</span></span
+            ><svg
+              class="ui-icon profile-chevron"
+              data-icon="caret-down"
+              aria-hidden="true"
+              focusable="false"
+              width="24"
+              height="24"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 256 256"
+              fill="currentColor"
+            >
+              <path
+                d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <aside id="navigation-panel" class="side-panel" aria-label="Navegación de Grove OS" hidden>
+      <nav id="area-navigation" class="area-navigation" aria-label="Áreas de Grove OS" hidden>
+        <div class="navigation-group" role="group" aria-labelledby="navigation-daily">
+          <p id="navigation-daily" class="navigation-label">Diario</p>
+          <a href="#/home"
+            ><svg
+              class="ui-icon ui-section-icon"
+              data-icon="squares-four"
+              aria-hidden="true"
+              focusable="false"
+              width="24"
+              height="24"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 256 256"
+              fill="currentColor"
+            >
+              <path
+                d="M112,56v48a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8h48A8,8,0,0,1,112,56Zm88-8H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V56A8,8,0,0,0,200,48Zm-96,96H56a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,104,144Zm96,0H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,200,144Z"
+                opacity="0.2"
+              />
+              <path
+                d="M200,136H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48ZM104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Z"
+              /></svg
+            ><span>Inicio</span></a
+          >
+          <a href="#/tasks" class="personal-nav-link"
+            ><svg
+              class="ui-icon ui-section-icon"
+              data-icon="stack"
+              aria-hidden="true"
+              focusable="false"
+              width="24"
+              height="24"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 256 256"
+              fill="currentColor"
+            >
+              <path d="M224,80l-96,56L32,80l96-56Z" opacity="0.2" />
+              <path
+                d="M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z"
+              /></svg
+            ><span>Organizar</span></a
+          >
+          <a href="#/agenda" class="agenda-nav-link"
+            ><svg
+              class="ui-icon ui-section-icon"
+              data-icon="calendar-dots"
+              aria-hidden="true"
+              focusable="false"
+              width="24"
+              height="24"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 256 256"
+              fill="currentColor"
+            >
+              <path d="M216,48V88H40V48a8,8,0,0,1,8-8H208A8,8,0,0,1,216,48Z" opacity="0.2" />
+              <path
+                d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-68-76a12,12,0,1,1-12-12A12,12,0,0,1,140,132Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,184,132ZM96,172a12,12,0,1,1-12-12A12,12,0,0,1,96,172Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,140,172Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,184,172Z"
+              /></svg
+            ><span>Agenda</span></a
+          >
+          <a href="#/attention"
+            ><svg
+              class="ui-icon ui-section-icon"
+              data-icon="bell-simple"
+              aria-hidden="true"
+              focusable="false"
+              width="24"
+              height="24"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 256 256"
+              fill="currentColor"
+            >
+              <path
+                d="M208,192H48a8,8,0,0,1-6.88-12C47.71,168.6,56,139.81,56,104a72,72,0,0,1,144,0c0,35.82,8.3,64.6,14.9,76A8,8,0,0,1,208,192Z"
+                opacity="0.2"
+              />
+              <path
+                d="M168,224a8,8,0,0,1-8,8H96a8,8,0,1,1,0-16h64A8,8,0,0,1,168,224Zm53.85-32A15.8,15.8,0,0,1,208,200H48a16,16,0,0,1-13.8-24.06C39.75,166.38,48,139.34,48,104a80,80,0,1,1,160,0c0,35.33,8.26,62.38,13.81,71.94A15.89,15.89,0,0,1,221.84,192ZM208,184c-7.73-13.27-16-43.95-16-80a64,64,0,1,0-128,0c0,36.06-8.28,66.74-16,80Z"
+              /></svg
+            ><span>Atención</span></a
+          >
+        </div>
+        <div class="navigation-group" role="group" aria-labelledby="navigation-areas">
+          <p id="navigation-areas" class="navigation-label">Áreas</p>
+          <a href="#/career"
+            ><svg
+              class="ui-icon ui-section-icon"
+              data-icon="briefcase-metal"
+              aria-hidden="true"
+              focusable="false"
+              width="24"
+              height="24"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 256 256"
+              fill="currentColor"
+            >
+              <path
+                d="M224,72v32H32V72a8,8,0,0,1,8-8H216A8,8,0,0,1,224,72ZM32,200a8,8,0,0,0,8,8H216a8,8,0,0,0,8-8V168H32Z"
+                opacity="0.2"
+              />
+              <path
+                d="M216,56H176V48a24,24,0,0,0-24-24H104A24,24,0,0,0,80,48v8H40A16,16,0,0,0,24,72V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V72A16,16,0,0,0,216,56ZM40,112H216v48H40ZM96,48a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96ZM216,72V96H40V72Zm0,128H40V176H216v24Z"
+              /></svg
+            ><span>Career</span></a
+          >
+          <a href="#/studies"
+            ><svg
+              class="ui-icon ui-section-icon"
+              data-icon="book-open-text"
+              aria-hidden="true"
+              focusable="false"
+              width="24"
+              height="24"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 256 256"
+              fill="currentColor"
+            >
+              <path d="M232,56V200H160a32,32,0,0,0-32,32V88a32,32,0,0,1,32-32Z" opacity="0.2" />
+              <path
+                d="M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64ZM160,88h40a8,8,0,0,1,0,16H160a8,8,0,0,1,0-16Zm48,40a8,8,0,0,1-8,8H160a8,8,0,0,1,0-16h40A8,8,0,0,1,208,128Zm0,32a8,8,0,0,1-8,8H160a8,8,0,0,1,0-16h40A8,8,0,0,1,208,160Z"
+              /></svg
+            ><span>Estudios</span></a
+          >
+          <a href="#/cartera"
+            ><svg
+              class="ui-icon ui-section-icon"
+              data-icon="wallet"
+              aria-hidden="true"
+              focusable="false"
+              width="24"
+              height="24"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 256 256"
+              fill="currentColor"
+            >
+              <path
+                d="M224,80V192a8,8,0,0,1-8,8H56a16,16,0,0,1-16-16V56A16,16,0,0,0,56,72H216A8,8,0,0,1,224,80Z"
+                opacity="0.2"
+              />
+              <path
+                d="M216,64H56a8,8,0,0,1,0-16H192a8,8,0,0,0,0-16H56A24,24,0,0,0,32,56V184a24,24,0,0,0,24,24H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64Zm0,128H56a8,8,0,0,1-8-8V78.63A23.84,23.84,0,0,0,56,80H216Zm-48-60a12,12,0,1,1,12,12A12,12,0,0,1,168,132Z"
+              /></svg
+            ><span>Cartera</span></a
+          >
+        </div>
+        <div class="navigation-group navigation-studio" role="group" aria-label="Studio">
+          <a href="#/studio" class="studio-link"
+            ><svg
+              class="ui-icon ui-section-icon"
+              data-icon="aperture"
+              aria-hidden="true"
+              focusable="false"
+              width="24"
+              height="24"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 256 256"
+              fill="currentColor"
+            >
+              <path
+                d="M195.88,60.12a96,96,0,1,0,0,135.76A96,96,0,0,0,195.88,60.12Zm-55.34,103h0l-36.68-6.69h0L91.32,121.3l24.14-28.41h0l36.68,6.69,12.54,35.12Z"
+                opacity="0.2"
+              />
+              <path
+                d="M201.54,54.46A104,104,0,0,0,54.46,201.54,104,104,0,0,0,201.54,54.46ZM190.23,65.78a88.18,88.18,0,0,1,11,13.48L167.55,119,139.63,40.78A87.34,87.34,0,0,1,190.23,65.78ZM155.59,133l-18.16,21.37-27.59-5L100.41,123l18.16-21.37,27.59,5ZM65.77,65.78a87.34,87.34,0,0,1,56.66-25.59l17.51,49L58.3,74.32A88,88,0,0,1,65.77,65.78ZM46.65,161.54a88.41,88.41,0,0,1,2.53-72.62l51.21,9.35Zm19.12,28.68a88.18,88.18,0,0,1-11-13.48L88.45,137l27.92,78.18A87.34,87.34,0,0,1,65.77,190.22Zm124.46,0a87.34,87.34,0,0,1-56.66,25.59l-17.51-49,81.64,14.91A88,88,0,0,1,190.23,190.22Zm-34.62-32.49,53.74-63.27a88.41,88.41,0,0,1-2.53,72.62Z"
+              /></svg
+            ><span>Studio</span></a
+          >
+        </div>
+      </nav>
+      <p class="sidebar-context" hidden><span id="sidebar-context"></span></p>
+    </aside>
+    <div
+      id="account-menu"
+      class="account-menu"
+      popover="auto"
+      role="dialog"
+      aria-labelledby="account-title"
+    >
+      <h2 id="account-title" tabindex="-1" autofocus>Tu cuenta</h2>
+      <strong>Luis</strong>
+      <p class="muted"><span id="account-context">Acceso privado a este espacio.</span></p>
+      <a href="#/information" class="system-menu-link" id="system-menu-link" hidden>Información</a
+      ><button id="sign-out" class="secondary" type="button" hidden>Cerrar sesión</button>
+    </div>
+    <div class="app-body">
+      <main id="main" class="frame">
+        <p id="context-banner" hidden></p>
+        <div id="content">
+          <h1 id="main-title" tabindex="-1">Grove OS</h1>
+          <p>Abriendo el espacio…</p>
+        </div>
+        <p
+          id="feedback"
+          class="feedback"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          tabindex="-1"
+        ></p>
+        <button id="retry-save" class="secondary" type="button" hidden>Reintentar guardado</button>
+      </main>
+    </div>
+  </body>
+</html>
