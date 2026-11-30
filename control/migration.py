@@ -7,6 +7,7 @@ published context, so restart/retry never restores over later user changes.
 
 from pathlib import Path
 import ctypes, hashlib, json, os, re, socket, stat, uuid
+import candidate
 import runtime as H
 import migration_policy as P
 from controller import context_at
@@ -227,8 +228,9 @@ class Migration:
 
     def export(self, source_context, *, admission=None, timeout=90):
         self.pin_check()
-        src, kind = P.source(source_context, allow_legacy=admission is not None)
-        if kind == 'legacy':
+        src, kind = P.source(source_context, allow_real=admission is not None)
+        real = kind == P.REAL_KIND
+        if real:
             expected = {
                 'schema',
                 'status',
@@ -243,11 +245,11 @@ class Migration:
             require(
                 type(admission) is dict
                 and set(admission) == expected
-                and admission['schema'] == 'grove-form-app-read-admission/v1'
+                and admission['schema'] == 'grove-dash-real-read-admission/v1'
                 and admission['status'] == 'PASS_ONE_SNAPSHOT'
-                and admission['sourceContextID'] == P.LEGACY_CONTEXT
-                and admission['sourceDatasetID'] == P.LEGACY_DATASET
-                and admission['authorization'] == 'OS-v0.12-USO-PRIVADO'
+                and admission['sourceContextID'] == P.REAL_CONTEXT
+                and admission['sourceDatasetID'] == P.REAL_DATASET
+                and admission['authorization'] == candidate.GOAL
                 and admission['actorSha256'] == digest(self.actor)
                 and admission['policySha256'] == digest(self.policy_file)
                 and all(
@@ -259,7 +261,7 @@ class Migration:
         src = Path(src)
         meta = context_at(src)
         meta_pin = digest(src / 'context.json')
-        if kind == 'legacy':
+        if real:
             require(meta_pin == admission['sourceMetadataSha256'], 'migration_real_metadata_drift')
         root = H.DATA / ('qa-' + uuid.uuid4().hex[:12]) / 'contexts/owner'
         H.create_context(root, 'owner')
@@ -286,7 +288,7 @@ class Migration:
             src,
             root,
             batch,
-            allow_legacy=kind == 'legacy',
+            allow_real=real,
             witnesses=[p for _, p in negative],
         )
         profile, pin = self.gate(
@@ -309,7 +311,7 @@ class Migration:
                 'controlContext': str(root),
                 'batchRoot': str(batch),
                 'sourceMetadataSha256': meta_pin,
-                'allowLegacy': kind == 'legacy',
+                'allowReal': real,
             },
             timeout=timeout,
         )
@@ -391,7 +393,8 @@ class Migration:
             )
         if publish and publish_context is None:
             require(
-                manifest['sourceKind'] == 'legacy', 'migration_fixture_publish_requires_QA_target'
+                manifest['sourceKind'] == P.REAL_KIND,
+                'migration_fixture_publish_requires_QA_target',
             )
         if publish and live.exists():
             receipt = private_json(live / 'migration.json')

@@ -16,13 +16,12 @@ import stat
 import subprocess
 import time
 
-DATA = Path('/Users/owner/Library/Application Support/Grove OS v0.18 Lab')
-PY = '/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python'
-BRAVE = Path('/Applications/Brave Browser.app/Contents/MacOS/Brave Browser')
-PINS = {
-    PY: '619a54258d9057844c176bfb41b56501ee8d00966929c899c2aae73c7ddac506',
-    str(BRAVE): '019e37a757d8dca6dadf7d8e2407d90bd52a0ac31a4e5a49d1cf0a444ab3d3d0',
-}
+import candidate
+
+DATA = candidate.DATA
+PY = candidate.PYTHON
+BRAVE = Path(candidate.BRAVE)
+PINS = {PY: candidate.PYTHON_SHA256, str(BRAVE): candidate.BRAVE_SHA256}
 ENV = {'PATH': '/usr/bin:/bin', 'LANG': 'C', 'TZ': 'UTC'}
 
 

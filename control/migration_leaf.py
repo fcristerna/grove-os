@@ -50,10 +50,10 @@ def source_metadata(plan, pin):
         and set(v['stores']) == set(P.STORES),
         'migration_source_metadata',
     )
-    if plan['sourceKind'] == 'legacy':
+    if plan['sourceKind'] == P.REAL_KIND:
         require(
-            v['contextID'] == P.LEGACY_CONTEXT and v['datasetID'] == P.LEGACY_DATASET,
-            'migration_legacy_identity',
+            v['contextID'] == P.REAL_CONTEXT and v['datasetID'] == P.REAL_DATASET,
+            'migration_real_identity',
         )
     for kind, m in MODULES.items():
         m.validate_binding(v['stores'][kind])
@@ -70,11 +70,11 @@ def source_metadata(plan, pin):
 def export(c):
     require(
         set(c)
-        == {'sourceContext', 'controlContext', 'batchRoot', 'sourceMetadataSha256', 'allowLegacy'},
+        == {'sourceContext', 'controlContext', 'batchRoot', 'sourceMetadataSha256', 'allowReal'},
         'migration_export_shape',
     )
     p = P.export_plan(
-        c['sourceContext'], c['controlContext'], c['batchRoot'], allow_legacy=c['allowLegacy']
+        c['sourceContext'], c['controlContext'], c['batchRoot'], allow_real=c['allowReal']
     )
     root = secure_dir(p['batch'])
     require(not any(root.iterdir()), 'migration_batch_not_empty')

@@ -1,12 +1,14 @@
 """Closed offline migration rights: exact source reads and a fresh private target.
 
 No network, source writes, source listing, arbitrary paths, browser authority or
-HTTP operation. The legacy source is an explicit trusted-controller admission; the default
-accepts only v0.12 QA Owner fixtures. This module has no filesystem I/O.
+HTTP operation. The one real Owner named in candidate.REAL_SOURCE is an explicit
+trusted-controller admission; the default accepts only QA Owner fixtures. This
+module has no filesystem I/O.
 """
 
 from pathlib import PurePosixPath
 import json, os, re
+import candidate
 import runtime_policy
 
 STORES = ('workspace', 'finance', 'attention')
@@ -25,11 +27,10 @@ ARCHIVES = {
     'finance': r'finance-[a-f0-9]{32}\.sqlite',
     'attention': r'attention-local-[a-f0-9]{32}\.sqlite',
 }
-LEGACY_OWNER = PurePosixPath(
-    '/Users/owner/Library/Application Support/Grove OS v0.5/contexts/owner'
-)
-LEGACY_CONTEXT = 'e092843d-2499-540a-962c-0416fbadbc3a'
-LEGACY_DATASET = 'd2998835-25b2-49b9-bbc4-654fb93b1386'
+REAL_KIND = candidate.REAL_SOURCE['kind']
+REAL_OWNER = PurePosixPath(str(candidate.REAL_SOURCE['context']))
+REAL_CONTEXT = candidate.REAL_SOURCE['contextID']
+REAL_DATASET = candidate.REAL_SOURCE['datasetID']
 
 
 def path(value):
@@ -46,12 +47,12 @@ def path(value):
     return p
 
 
-def source(value, allow_legacy=False):
+def source(value, allow_real=False):
     p = path(value)
-    if p == LEGACY_OWNER:
-        if allow_legacy is not True:
-            raise ValueError('migration_legacy_admission_required')
-        return p, 'legacy'
+    if p == REAL_OWNER:
+        if allow_real is not True:
+            raise ValueError('migration_real_admission_required')
+        return p, REAL_KIND
     p, kind, realm = runtime_policy._context(p)
     if kind != 'qa' or realm != 'owner':
         raise ValueError('migration_QA_owner_source_only')
@@ -101,8 +102,8 @@ def _read(paths):
     )
 
 
-def export_plan(source_context, control_context, batch_root, *, allow_legacy=False):
-    src, kind = source(source_context, allow_legacy)
+def export_plan(source_context, control_context, batch_root, *, allow_real=False):
+    src, kind = source(source_context, allow_real)
     ctx = control(control_context)
     dst = batch(batch_root)
     files = [src / 'context.json']
@@ -130,9 +131,9 @@ def export_plan(source_context, control_context, batch_root, *, allow_legacy=Fal
 
 
 def export_policy(
-    code, runtime, source_context, control_context, batch_root, *, allow_legacy=False, witnesses=()
+    code, runtime, source_context, control_context, batch_root, *, allow_real=False, witnesses=()
 ):
-    p = export_plan(source_context, control_context, batch_root, allow_legacy=allow_legacy)
+    p = export_plan(source_context, control_context, batch_root, allow_real=allow_real)
     base = runtime_policy.policy('workspace_reader', code, runtime, p['control'])
     # Explicitly deny link/clone operations, so read-source/write-target rights
     # cannot be combined into a writeable alias of a source inode.

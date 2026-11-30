@@ -1,4 +1,4 @@
-"""Build v0.18 from an exact source lock and publish its complete shell exclusively."""
+"""Build the candidate from an exact source lock and publish its complete shell exclusively."""
 
 import argparse
 import ctypes
@@ -8,24 +8,37 @@ import os
 from pathlib import Path
 import shlex
 import stat
+import sys
 import tempfile
 
-COORD = Path('/Users/owner/grove/grove-os-revision-integral/work/os-lab-20261125')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import candidate
+
+COORD = candidate.CONTROL
 WORK = Path(__file__).resolve().parents[3]
-APP = Path('/Users/owner/Library/Application Support/Grove OS v0.18 Lab App')
-BASE_PIN = '987d39c667e76a4bcd97de44fa62e6285a98a6e78a610ae19786a06598c4e5e6'
-PYTHON = '/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python'
+APP = candidate.APP
+# Release manifest of the installed v0.18 Lab (sealed 2026-11-26) that v0.19 starts from.
+BASE_PIN = 'a8434140162aca4c898a5dd353cfbe19194d2f2c3d29ce4c93e99ff8c49a23e9'
+PYTHON = candidate.PYTHON
 ENTRY = 'demos/os-lab/control/launcher.py'
-# Build-time tooling stays outside the operator's runtime. All other inputs come from the v0.17 seal.
-ADDITIONS = ()
+# Files v0.19 adds to the v0.18 seal. Build-time tooling stays outside the operator's runtime.
+ADDITIONS = (
+    'demos/os-lab/control/candidate.py',
+    'demos/os-lab/career-server/web/charts.mjs',
+    'demos/os-lab/career-server/web/insights.mjs',
+    'demos/os-lab/career-server/web/insights.css',
+)
+_L = candidate.LABEL
 WRAPPERS = {
-    'Probar v0.18': 'open_examples',
-    'Renovar sesión v0.18': 'renew_examples',
-    'Respaldar v0.18': 'backup',
-    'Consultar respaldo v0.18': 'backup_status',
-    'Generaciones v0.18': 'generations',
-    'Cerrar v0.18': 'stop',
-    'Estado v0.18': 'status',
+    'Abrir ' + _L: 'open_owner',
+    'Renovar sesión ' + _L: 'renew_owner',
+    'Probar ' + _L: 'open_examples',
+    'Renovar ejemplos ' + _L: 'renew_examples',
+    'Respaldar ' + _L: 'backup',
+    'Consultar respaldo ' + _L: 'backup_status',
+    'Generaciones ' + _L: 'generations',
+    'Cerrar ' + _L: 'stop',
+    'Estado ' + _L: 'status',
 }
 LOCK = COORD / 'BUILD_INPUTS.json'
 
@@ -160,7 +173,7 @@ def build(lock, destination, *, logical=APP):
         manifest = encode(
             {
                 'schema': 'grove-app-release/v1',
-                'goal': 'OS-v0.18-AGENDA-ORGANIZAR',
+                'goal': candidate.GOAL,
                 'files': files,
                 'modes': modes,
             }

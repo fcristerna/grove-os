@@ -3,7 +3,8 @@
 Only a pinned, trusted controller may supply these arguments. It validates
 release bytes, paths, custody, dataset/realm bindings and socket identity before
 running a native gate and then the actor. HTTP requests never choose a profile,
-root, port, executable or file. This module imports or executes no product code.
+root, port, executable or file. This module imports no product code: only the
+constants of candidate.py, which performs no I/O.
 """
 
 from pathlib import PurePosixPath
@@ -11,18 +12,18 @@ import json
 import os
 import re
 
+import candidate
 
-CONTROL_ROOT = PurePosixPath('/Users/owner/grove/grove-os-revision-integral/work/os-lab-20261125')
-QA_CODE_ROOT = PurePosixPath('/Users/owner/grove/.review-worktrees/os-lab-20261125')
-APP_ROOT = PurePosixPath('/Users/owner/Library/Application Support/Grove OS v0.18 Lab App')
-DATA_ROOT = PurePosixPath('/Users/owner/Library/Application Support/Grove OS v0.18 Lab')
-CAREER_SOURCE_ROOT = PurePosixPath(
-    '/Users/owner/Library/Application Support/Grove OS Career/source'
-)
-PYTHON = '/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python'
-PYTHON_SHA256 = '619a54258d9057844c176bfb41b56501ee8d00966929c899c2aae73c7ddac506'
-NODE = '/opt/homebrew/Cellar/node/26.12.0/bin/node'
-NODE_SHA256 = '958810801e23d50ee96c648b269ab1c37e73510d7de7e38f797e6822b5003b3b'
+
+CONTROL_ROOT = PurePosixPath(str(candidate.CONTROL))
+QA_CODE_ROOT = PurePosixPath(str(candidate.WORKTREE))
+APP_ROOT = PurePosixPath(str(candidate.APP))
+DATA_ROOT = PurePosixPath(str(candidate.DATA))
+CAREER_SOURCE_ROOT = PurePosixPath(str(candidate.CAREER_SOURCE))
+PYTHON = candidate.PYTHON
+PYTHON_SHA256 = candidate.PYTHON_SHA256
+NODE = candidate.NODE
+NODE_SHA256 = candidate.NODE_SHA256
 CAREER_SOURCE_CODE_SHA256 = 'b76f4a13c05f165c84cb11b8da5cc078e2bad9b37d7823a644e1fe3455b52019'
 CAREER_SOURCE_FILES = ('source.json', 'connection.json', 'reader.key', 'empty.pgpass')
 STORE_NAMES = ('workspace', 'finance', 'attention')

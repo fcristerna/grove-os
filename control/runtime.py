@@ -20,18 +20,17 @@ import time
 import subprocess
 import uuid
 
+import candidate
+
 HERE = Path(__file__).absolute().parent
-CONTROL = Path('/Users/owner/grove/grove-os-revision-integral/work/os-lab-20261125')
-WT = Path('/Users/owner/grove/.review-worktrees/os-lab-20261125')
-APP = Path('/Users/owner/Library/Application Support/Grove OS v0.18 Lab App')
-DATA = Path('/Users/owner/Library/Application Support/Grove OS v0.18 Lab')
-CAREER = Path('/Users/owner/Library/Application Support/Grove OS Career/source')
-PY = '/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python'
-NODE = '/opt/homebrew/Cellar/node/26.12.0/bin/node'
-PINS = {
-    PY: '619a54258d9057844c176bfb41b56501ee8d00966929c899c2aae73c7ddac506',
-    NODE: '958810801e23d50ee96c648b269ab1c37e73510d7de7e38f797e6822b5003b3b',
-}
+CONTROL = candidate.CONTROL
+WT = candidate.WORKTREE
+APP = candidate.APP
+DATA = candidate.DATA
+CAREER = candidate.CAREER_SOURCE
+PY = candidate.PYTHON
+NODE = candidate.NODE
+PINS = {PY: candidate.PYTHON_SHA256, NODE: candidate.NODE_SHA256}
 STORES = ('workspace', 'finance', 'attention')
 NORMAL_CAP = 4194304
 SNAPSHOT_CAP = 134217728

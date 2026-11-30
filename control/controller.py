@@ -21,10 +21,12 @@ import threading
 import time
 import uuid
 
-PYTHON = '/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python'
-NODE = '/opt/homebrew/Cellar/node/26.12.0/bin/node'
-DATA = Path('/Users/owner/Library/Application Support/Grove OS v0.18 Lab')
-CAREER_SOURCE = Path('/Users/owner/Library/Application Support/Grove OS Career/source')
+import candidate
+
+PYTHON = candidate.PYTHON
+NODE = candidate.NODE
+DATA = candidate.DATA
+CAREER_SOURCE = candidate.CAREER_SOURCE
 CAREER_ID = 'c7aaa915-58d1-4857-a0e1-5457162883c9'
 CAREER_INSTANCE = '8cb0073e-69c8-455d-8c1c-3fb45257664d'
 ENV = {'PATH': '/usr/bin:/bin', 'LANG': 'C', 'TZ': 'UTC'}

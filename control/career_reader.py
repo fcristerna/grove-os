@@ -14,7 +14,11 @@ import sys
 import types
 from uuid import UUID, uuid5
 
-SOURCE_ROOT = Path('/Users/owner/Library/Application Support/Grove OS Career/source')
+# Run as a script under -I: add only this pinned release directory to reach candidate.py.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import candidate
+
+SOURCE_ROOT = candidate.CAREER_SOURCE
 SOURCE_ID = 'c7aaa915-58d1-4857-a0e1-5457162883c9'
 SOURCE_INSTANCE_ID = '8cb0073e-69c8-455d-8c1c-3fb45257664d'
 CODE_IDENTITY = 'b76f4a13c05f165c84cb11b8da5cc078e2bad9b37d7823a644e1fe3455b52019'
@@ -25,7 +29,7 @@ CODE_PINS = {
     'contracts/application_writer.sql': '890451cba815ca46c06efd6830bc6390ea006a464dad87bdf2ebd55aa9cac54b',
     'contracts/daily_next_action.sql': 'a9960f4a3840b4173728d5c8231adef9daa66294b5d5034ea8d63cbd20a37b0d',
 }
-PYTHON = '/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python'
+PYTHON = candidate.PYTHON
 DYLD_SHIM = (
     "import os,sys;os.environ['DYLD_LIBRARY_PATH']=sys.argv[1];os.execv(sys.argv[2],sys.argv[2:])"
 )

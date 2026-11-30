@@ -1,8 +1,12 @@
-"""Installed request-driven controller. Importing performs no I/O.
+"""Installed request-driven controller.
 
 The installer pins this entry before invoking fixed Python. This entry verifies
 all release bytes before importing product helpers. It adopts no data or saved
 PID, starts no career source, and creates no contexts or store databases.
+
+Importing reads only this release's current.json, its manifest and candidate.py,
+and executes candidate.py only after its bytes match the manifest pin. Its
+location is derived from this pinned entry, so it imports only where installed.
 """
 
 from pathlib import Path, PurePosixPath
@@ -27,22 +31,12 @@ import threading
 import time
 import uuid
 
-APP = Path('/Users/owner/Library/Application Support/Grove OS v0.18 Lab App')
-CODE = APP / 'release'
-DATA = Path('/Users/owner/Library/Application Support/Grove OS v0.18 Lab')
-ENTRY = CODE / 'demos/os-lab/control/launcher.py'
-SOCKET = DATA / 'controller.sock'
-STATE = DATA / 'controller.json'
-PY = '/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python'
-NODE = '/opt/homebrew/Cellar/node/26.12.0/bin/node'
-BRAVE = '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser'
-PINS = {
-    PY: '619a54258d9057844c176bfb41b56501ee8d00966929c899c2aae73c7ddac506',
-    NODE: '958810801e23d50ee96c648b269ab1c37e73510d7de7e38f797e6822b5003b3b',
-    BRAVE: '019e37a757d8dca6dadf7d8e2407d90bd52a0ac31a4e5a49d1cf0a444ab3d3d0',
-}
-# This candidate is a fiction-only Lab; never renew a real-source canary.
-REAL_CAREER_ENABLED = False
+# Only the location comes from this pinned entry. Every other candidate constant
+# comes from candidate.py, read from manifest-pinned bytes (_sealed_candidate).
+ENTRY = Path(__file__).absolute()
+CODE = ENTRY.parents[3]
+APP = CODE.parent
+CANDIDATE_FILE = 'demos/os-lab/control/candidate.py'
 COMMANDS = frozenset(
     ('open_owner', 'open_examples', 'renew_owner', 'renew_examples', 'status', 'backup', 'stop')
 )
@@ -52,6 +46,7 @@ REQUIRED = (
     'demos/os-lab/control/browser_private.py',
     'demos/os-lab/control/runtime.py',
     'demos/os-lab/control/runtime_policy.py',
+    CANDIDATE_FILE,
     'demos/os-lab/control/browser_handoff.py',
     'demos/os-lab/control/browser_ordinary.py',
     'demos/os-lab/control/migration.py',
@@ -176,8 +171,7 @@ def file_bytes(path, *, cap=134217728, private=False, system=False):
     # Only its exact pinned system path permits multiple links, and the complete
     # FD/path signature (including nlink) must remain stable throughout hashing.
     # Python, Node, release code, data and keys retain the single-link rule.
-    system_paths = {Path(BRAVE), Path(PY), Path(NODE)}
-    require(not system or path in system_paths, 'system_binary_path_denied')
+    require(not system or path in {Path(BRAVE), Path(PY), Path(NODE)}, 'system_binary_path_denied')
     single_link = not (system and path == Path(BRAVE))
     directory(path.parent, system=system)
     before = path.lstat()
@@ -206,6 +200,58 @@ def file_bytes(path, *, cap=134217728, private=False, system=False):
         'file_changed',
     )
     return raw
+
+
+def _sealed_candidate():
+    """Candidate constants, executed only from bytes pinned by this release's manifest."""
+    directory(APP, True)
+    directory(CODE, True)
+    current = decode(file_bytes(APP / 'current.json', cap=4096, private=True))
+    require(
+        type(current) is dict
+        and current.get('release') == str(CODE)
+        and type(current.get('releaseManifestSha256')) is str,
+        'current_binding',
+    )
+    raw = file_bytes(APP / 'release-manifest.json', cap=2097152, private=True)
+    require(
+        hashlib.sha256(raw).hexdigest() == current['releaseManifestSha256'],
+        'release_manifest_changed',
+    )
+    files = decode(raw).get('files')
+    require(
+        type(files) is dict and type(files.get(CANDIDATE_FILE)) is str, 'release_missing_runtime'
+    )
+    source = file_bytes(CODE / CANDIDATE_FILE, cap=65536)
+    require(hashlib.sha256(source).hexdigest() == files[CANDIDATE_FILE], 'release_file_changed')
+    constants = {'__name__': 'candidate_constants', '__file__': str(CODE / CANDIDATE_FILE)}
+    exec(compile(source, str(CODE / CANDIDATE_FILE), 'exec'), constants)
+    require(constants['APP'] == APP and constants['DATA'] != APP, 'installed_pinned_entry_required')
+    return constants
+
+
+try:
+    _CANDIDATE = _sealed_candidate()
+except Exception:
+    if __name__ != '__main__':
+        raise
+    print(json.dumps({'status': 'error', 'code': 'local_launcher_rejected'}))
+    raise SystemExit(2)
+GOAL = _CANDIDATE['GOAL']
+DATA = _CANDIDATE['DATA']
+SOCKET = DATA / 'controller.sock'
+STATE = DATA / 'controller.json'
+PY = _CANDIDATE['PYTHON']
+NODE = _CANDIDATE['NODE']
+BRAVE = _CANDIDATE['BRAVE']
+PINS = {
+    PY: _CANDIDATE['PYTHON_SHA256'],
+    NODE: _CANDIDATE['NODE_SHA256'],
+    BRAVE: _CANDIDATE['BRAVE_SHA256'],
+}
+PORTS = dict(_CANDIDATE['PORTS'])
+# Owner holds real records in this candidate: Career is read from its source, read-only.
+REAL_CAREER_ENABLED = _CANDIDATE['CAREER_FOR_OWNER'] is True
 
 
 def new_file(path, value):
@@ -330,7 +376,7 @@ class Seal:
             type(manifest) is dict
             and set(manifest) == {'schema', 'goal', 'files', 'modes'}
             and manifest['schema'] == 'grove-app-release/v1'
-            and manifest['goal'] == 'OS-v0.18-AGENDA-ORGANIZAR'
+            and manifest['goal'] == GOAL
             and type(manifest['files']) is dict
             and 1 <= len(manifest['files']) <= 5000
             and type(manifest['modes']) is dict
@@ -729,7 +775,7 @@ class Controller:
             server = self.api.Server(
                 self.rt,
                 self.contexts[realm],
-                port=19986 if realm == 'owner' else 19987,
+                port=PORTS[realm],
                 career=realm == 'owner' and REAL_CAREER_ENABLED,
                 examples_opener=self.enqueue_examples if realm == 'owner' else None,
             )
