@@ -5,8 +5,8 @@ state is deliberately unknown. Stopping revokes our server, never quits Brave.
 """
 
 from pathlib import Path
-import subprocess, hashlib
-from browser_handoff import Handoff, origin_for, BRAVE, PINS, require
+import subprocess
+from browser_handoff import Handoff, origin_for, BRAVE, brave_signed, require
 
 
 class BrowserOrdinary:
@@ -37,10 +37,7 @@ class BrowserOrdinary:
 
     def focus(self):
         require(self.active, 'ordinary_session_not_delivered')
-        require(
-            hashlib.sha256(BRAVE.read_bytes()).hexdigest() == PINS[str(BRAVE)],
-            'handoff_browser_pin',
-        )
+        require(brave_signed(BRAVE), 'handoff_browser_pin')
         p = subprocess.run(
             ['/usr/bin/open', '-a', str(BRAVE.parents[2]), self.origin + '/'],
             cwd='/',

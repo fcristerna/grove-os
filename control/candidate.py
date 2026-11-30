@@ -6,12 +6,15 @@ only: importing performs no I/O and imports nothing from the product.
 
 The coordinator lives under grove-os/work, never under the old location. That path is now a symbolic link, which SBPL profiles do
 not follow and which directory custody checks refuse.
+
+This is the daily release (adopted 2026-11-29): the v0.20 code with its own
+folders and ports, outside the lab series. v0.12, v0.19 and v0.20 stay frozen.
 """
 
 from pathlib import Path
 
-LABEL = 'v0.20'
-GOAL = 'OS-v0.20-DEPURACION-VISUAL'
+LABEL = 'Diario'
+GOAL = 'OS-GROVE-OS-DIARIO'
 
 _HOME = Path('/Users/owner')
 _PERSONAL = _HOME / 'Documents/trabajo/grove/personal'
@@ -21,20 +24,21 @@ _SUPPORT = _HOME / 'Library/Application Support'
 CONTROL = _PERSONAL / 'grove-os/work/os-lab-20261129'
 WORKTREE = _PERSONAL / '.review-worktrees/os-lab-20261129'
 # Installed release and its private data, separate from every other candidate.
-APP = _SUPPORT / 'Grove OS v0.20 Lab App'
-DATA = _SUPPORT / 'Grove OS v0.20 Lab'
+APP = _SUPPORT / 'Grove OS Diario App'
+DATA = _SUPPORT / 'Grove OS Diario'
 # Career private source: read-only, through its reader key only.
 CAREER_SOURCE = _SUPPORT / 'Grove OS Career/source'
-# Loopback ports of the per-realm Node servers.
-PORTS = {'owner': 19990, 'examples': 19991}
+# Loopback ports of the per-realm Node servers, outside the lab series (19972-19991).
+PORTS = {'owner': 19930, 'examples': 19931}
 # The Owner realm of this candidate holds real records, so Career is read from its source.
 CAREER_FOR_OWNER = True
 
 # The one real Owner admitted for a single read-only copy into this candidate.
 # Chosen on 2026-11-29 from metadata and receipts only: v0.12 holds the newest
 # parity copy of the legacy Owner (2026-11-24) and no store changed since.
-# Rechecked for v0.20 the same day: the v0.19 Owner is an untouched parity copy of
-# v0.12 (no store written after its 19:05 import), so v0.12 stays the admitted source.
+# Rechecked for the Diario the same day: the v0.19 and v0.20 Owners are
+# untouched parity copies of v0.12 (no store written after their imports at 19:05
+# and 20:54), and the legacy Owner was not written after its copy, so v0.12 stays the source.
 REAL_SOURCE = {
     'kind': 'v0.12',
     'context': _SUPPORT / 'Grove OS v0.12/contexts/owner',
@@ -47,4 +51,17 @@ NODE = '/opt/homebrew/Cellar/node/26.12.0/bin/node'
 BRAVE = '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser'
 PYTHON_SHA256 = '619a54258d9057844c176bfb41b56501ee8d00966929c899c2aae73c7ddac506'
 NODE_SHA256 = '958810801e23d50ee96c648b269ab1c37e73510d7de7e38f797e6822b5003b3b'
-BRAVE_SHA256 = '019e37a757d8dca6dadf7d8e2407d90bd52a0ac31a4e5a49d1cf0a444ab3d3d0'
+# Brave updates itself, so it is accepted by its code signature instead of an exact
+# hash: the fixed path above (no link, regular file) plus a deep codesign check of
+# its app bundle against this requirement (Brave's identifier, Developer ID chain
+# anchored at Apple, Team ID KL8N8XSYF4). Brave's installer leaves Finder-info
+# attributes on its files, outside the signed content, so the strict checks apply
+# except the sideband one.
+BRAVE_BUNDLE = '/Applications/Brave Browser.app'
+BRAVE_REQUIREMENT = (
+    'identifier "com.brave.Browser" and anchor apple generic'
+    ' and certificate 1[field.1.2.840.113635.100.6.2.6] exists'
+    ' and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
+    ' and certificate leaf[subject.OU] = "KL8N8XSYF4"'
+)
+CODESIGN = '/usr/bin/codesign'

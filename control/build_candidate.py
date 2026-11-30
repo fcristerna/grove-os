@@ -17,23 +17,24 @@ import candidate
 COORD = candidate.CONTROL
 WORK = Path(__file__).resolve().parents[3]
 APP = candidate.APP
-# Release manifest of the installed v0.19 Lab (sealed 2026-11-29) that v0.20 starts from.
-BASE_PIN = '8ea27e67efecaaf33e46c978d5ea3ccf40b38ea4fb6ef5c0fa2be5699cb88f10'
+# Release manifest of the installed v0.20 Lab (sealed 2026-11-29) that the Diario starts from.
+BASE_PIN = '78dd2644dd0a986d8e7c2199abbc32bf2980ccd2d9bca1ccb624516525ed59ff'
 PYTHON = candidate.PYTHON
 ENTRY = 'demos/os-lab/control/launcher.py'
-# Files v0.20 adds to the v0.19 seal. Build-time tooling stays outside the operator's runtime.
-ADDITIONS = ('demos/os-lab/career-server/web/polish.css',)
-_L = candidate.LABEL
+# The Diario adds no file to the v0.20 seal. Build-time tooling stays outside the operator's runtime.
+ADDITIONS = ()
+# Daily accesses only. Examples stay reachable from inside the app, not as a daily
+# access, and generations are a recovery tool run by the launcher CLI.
+# 'close' is composed here: back up both realms, confirm the attempt is complete,
+# then stop. The published receipt (lookup outcome 'complete') is the proof, even if
+# the backup reply was lost. An incomplete backup is reported and the app is closed anyway.
 WRAPPERS = {
-    'Abrir ' + _L: 'open_owner',
-    'Renovar sesión ' + _L: 'renew_owner',
-    'Probar ' + _L: 'open_examples',
-    'Renovar ejemplos ' + _L: 'renew_examples',
-    'Respaldar ' + _L: 'backup',
-    'Consultar respaldo ' + _L: 'backup_status',
-    'Generaciones ' + _L: 'generations',
-    'Cerrar ' + _L: 'stop',
-    'Estado ' + _L: 'status',
+    'Abrir Grove OS': 'open_owner',
+    'Cerrar Grove OS': 'close',
+    'Respaldar Grove OS': 'backup',
+    'Estado de Grove OS': 'status',
+    'Renovar sesión de Grove OS': 'renew_owner',
+    'Consultar respaldo de Grove OS': 'backup_status',
 }
 LOCK = COORD / 'BUILD_INPUTS.json'
 
@@ -130,8 +131,37 @@ def freeze(extras):
     }
 
 
+CLOSE = """import hashlib,json,pathlib,subprocess,sys
+p=pathlib.Path({entry!r})
+if hashlib.sha256(p.read_bytes()).hexdigest() != {pin!r}: raise SystemExit('entry_pin')
+def run(*args):
+    try:
+        out=subprocess.run([{python!r},'-I','-S','-B',str(p),*args],cwd='/',env={{'PATH':'/usr/bin:/bin','LANG':'C','TZ':'UTC'}},
+            stdin=subprocess.DEVNULL,capture_output=True,text=True,timeout=900).stdout
+        value=json.loads(out.strip().splitlines()[-1])
+        return value if type(value) is dict else {{'status':'error','code':'unreadable_result'}}
+    except Exception:
+        return {{'status':'error','code':'unreadable_result'}}
+print('Respaldando antes de cerrar...',file=sys.stderr,flush=True)
+backup=run('backup')
+attempt=backup.get('attemptID') if type(backup.get('attemptID')) is str else None
+report=run('backup_status',attempt) if attempt else {{}}
+complete=report.get('outcome')=='complete' and report.get('attemptID')==attempt
+if complete: print('Respaldo completo: '+attempt,file=sys.stderr,flush=True)
+else: print('AVISO: el respaldo no quedó completo ('+str(backup.get('code') or report.get('outcome') or 'sin resultado')+'). Grove OS se cierra igual y tus datos no cambian. Vuelve a correr «Respaldar Grove OS» y confírmalo con «Consultar respaldo de Grove OS».',file=sys.stderr,flush=True)
+stop=run('stop')
+print(json.dumps({{'status':stop.get('status','error'),'backup':{{'complete':complete,'attemptID':attempt,'outcome':report.get('outcome','unknown'),'code':backup.get('code')}},'stop':stop}},ensure_ascii=False,sort_keys=True))
+raise SystemExit(0 if complete and stop.get('status')=='stopped' else 2)
+"""
+
+
 def entry_script(command, pin, logical):
     entry = logical / 'release' / ENTRY
+    if command == 'close':
+        script = CLOSE.format(entry=str(entry), pin=pin, python=PYTHON)
+        return (
+            '#!/bin/sh\nexec ' + shlex.quote(PYTHON) + ' -I -S -B -c ' + shlex.quote(script) + '\n'
+        ).encode()
     script = f"""import hashlib,pathlib,runpy,sys
 p=pathlib.Path({str(entry)!r})
 if hashlib.sha256(p.read_bytes()).hexdigest() != {pin!r}: raise SystemExit('entry_pin')

@@ -167,19 +167,15 @@ def directory(path, private=False, system=False):
 
 
 def file_bytes(path, *, cap=134217728, private=False, system=False):
-    # Brave may add aliases to its public executable during normal startup.
-    # Only its exact pinned system path permits multiple links, and the complete
-    # FD/path signature (including nlink) must remain stable throughout hashing.
-    # Python, Node, release code, data and keys retain the single-link rule.
-    require(not system or path in {Path(BRAVE), Path(PY), Path(NODE)}, 'system_binary_path_denied')
-    single_link = not (system and path == Path(BRAVE))
+    # Only the pinned Python and Node are hashed as system binaries, and every
+    # file read here keeps the single-link rule. Brave is accepted by signature.
+    require(not system or path in {Path(PY), Path(NODE)}, 'system_binary_path_denied')
     directory(path.parent, system=system)
     before = path.lstat()
     require(
         stat.S_ISREG(before.st_mode)
         and before.st_uid in ((0, os.getuid()) if system else (os.getuid(),))
-        and before.st_nlink >= 1
-        and (not single_link or before.st_nlink == 1)
+        and before.st_nlink == 1
         and not before.st_mode & 0o022
         and before.st_size <= cap,
         'file_custody',
@@ -244,11 +240,12 @@ STATE = DATA / 'controller.json'
 PY = _CANDIDATE['PYTHON']
 NODE = _CANDIDATE['NODE']
 BRAVE = _CANDIDATE['BRAVE']
-PINS = {
-    PY: _CANDIDATE['PYTHON_SHA256'],
-    NODE: _CANDIDATE['NODE_SHA256'],
-    BRAVE: _CANDIDATE['BRAVE_SHA256'],
-}
+# Python and Node keep their exact hashes. Brave updates itself, so it is accepted
+# by its code signature at its fixed path (brave_signed), not by a hash.
+PINS = {PY: _CANDIDATE['PYTHON_SHA256'], NODE: _CANDIDATE['NODE_SHA256']}
+BRAVE_BUNDLE = Path(_CANDIDATE['BRAVE_BUNDLE'])
+BRAVE_REQUIREMENT = _CANDIDATE['BRAVE_REQUIREMENT']
+CODESIGN = _CANDIDATE['CODESIGN']
 PORTS = dict(_CANDIDATE['PORTS'])
 # Owner holds real records in this candidate: Career is read from its source, read-only.
 REAL_CAREER_ENABLED = _CANDIDATE['CAREER_FOR_OWNER'] is True
@@ -432,6 +429,9 @@ class Seal:
             BRAVE: 'browser_executable_pin',
         }[executable]
         path = Path(executable)
+        if executable == BRAVE:
+            require(brave_signed(path), error)
+            return
         try:
             valid = (
                 path.resolve(strict=True) == path
@@ -440,6 +440,48 @@ class Seal:
         except (OSError, RuntimeError):
             valid = False
         require(valid, error)
+
+
+def brave_signed(binary, bundle=None):
+    """The fixed Brave executable of a bundle that codesign accepts for Brave's Team ID.
+
+    No link anywhere on the path, a regular file owned by root or this user, not
+    group/world writable, and the bundle's main executable. Then a deep verify of
+    the bundle (nested code included) against BRAVE_REQUIREMENT. The sideband
+    check is left out because Brave's installer leaves unsigned Finder info.
+    """
+    binary, bundle = Path(binary), Path(bundle or BRAVE_BUNDLE)
+    try:
+        directory(binary.parent, system=True)
+        info = binary.lstat()
+        if not (
+            binary.resolve(strict=True) == binary
+            and bundle.resolve(strict=True) == bundle
+            and binary.parent == bundle / 'Contents/MacOS'
+            and stat.S_ISREG(info.st_mode)
+            and info.st_uid in (0, os.getuid())
+            and not info.st_mode & 0o022
+        ):
+            return False
+        run = subprocess.run(
+            [
+                CODESIGN,
+                '--verify',
+                '--deep',
+                '--strict=symlinks',
+                '-R=' + BRAVE_REQUIREMENT,
+                str(bundle),
+            ],
+            cwd='/',
+            env=ENV,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=60,
+        )
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+        return False
+    return run.returncode == 0
 
 
 def modules_after_seal(seal):

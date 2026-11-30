@@ -17,7 +17,7 @@ import time
 import uuid
 from datetime import datetime, timezone
 import runtime
-from browser_private import BRAVE, PINS
+from browser_private import BRAVE, brave_signed
 
 
 def require(value, code):
@@ -205,11 +205,12 @@ class Handoff:
 
     def launch_plan(self):
         self.verify()
+        # Brave is accepted by its code signature (it updates itself), at its fixed path.
         binary = BRAVE
         require(
             binary.resolve() == binary
             and stat.S_ISREG(binary.lstat().st_mode)
-            and hashlib.sha256(binary.read_bytes()).hexdigest() == PINS[str(binary)],
+            and brave_signed(binary),
             'handoff_browser_pin',
         )
         return [str(binary), self.path.as_uri()]

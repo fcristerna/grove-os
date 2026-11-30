@@ -21,13 +21,57 @@ import candidate
 DATA = candidate.DATA
 PY = candidate.PYTHON
 BRAVE = Path(candidate.BRAVE)
-PINS = {PY: candidate.PYTHON_SHA256, str(BRAVE): candidate.BRAVE_SHA256}
+BRAVE_BUNDLE = Path(candidate.BRAVE_BUNDLE)
+# Python keeps its exact hash. Brave updates itself and is accepted by signature.
+PINS = {PY: candidate.PYTHON_SHA256}
 ENV = {'PATH': '/usr/bin:/bin', 'LANG': 'C', 'TZ': 'UTC'}
 
 
 def require(value, code):
     if not value:
         raise RuntimeError(code)
+
+
+def brave_signed(binary=BRAVE, bundle=BRAVE_BUNDLE):
+    """True only for the fixed Brave executable of a bundle that passes the signature requirement.
+
+    The path stays fixed: no link anywhere, a regular file owned by root or this
+    user, not group/world writable, and the main executable of that bundle. Then
+    codesign verifies the whole bundle, nested code included, against Brave's
+    identifier and Team ID under an Apple-anchored Developer ID chain.
+    """
+    binary, bundle = Path(binary), Path(bundle)
+    try:
+        info = binary.lstat()
+        if not (
+            binary.is_absolute()
+            and binary.resolve(strict=True) == binary
+            and bundle.resolve(strict=True) == bundle
+            and binary.parent == bundle / 'Contents/MacOS'
+            and stat.S_ISREG(info.st_mode)
+            and info.st_uid in (0, os.getuid())
+            and not info.st_mode & 0o022
+        ):
+            return False
+        run = subprocess.run(
+            [
+                candidate.CODESIGN,
+                '--verify',
+                '--deep',
+                '--strict=symlinks',
+                '-R=' + candidate.BRAVE_REQUIREMENT,
+                str(bundle),
+            ],
+            cwd='/',
+            env=ENV,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=60,
+        )
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return False
+    return run.returncode == 0
 
 
 def private_directory(path):
@@ -96,6 +140,7 @@ class BrowserPrivate:
                 and hashlib.sha256(path.read_bytes()).hexdigest() == pin,
                 'browser_executable_pin',
             )
+        require(brave_signed(), 'browser_executable_pin')
         child_read = child_write = None
         try:
             child_read, self.send = private_pipe()
