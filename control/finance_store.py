@@ -1,6 +1,7 @@
 """Canonical manual financial records. Never accounts, bank balances or money execution."""
 
 from contextlib import contextmanager
+import calendar
 from datetime import date, datetime, timedelta, timezone
 import base64, fcntl, hashlib, json, os, re, sqlite3, stat, unicodedata
 from pathlib import Path
@@ -982,6 +983,89 @@ def page(db, action):
     }
 
 
+def insights(db, action):
+    """Month outflows and the next payment for the visual home: sums per currency.
+
+    Month = the civil month of the caller's date. "Due" sums payables due in that
+    month; "paid" sums recorded payments on payables dated in that month.
+    """
+    if (
+        not isinstance(action, dict)
+        or set(action) != {'view', 'today'}
+        or action['view'] != 'insights'
+        or civil(action['today']) is None
+    ):
+        raise StoreError('invalid_request')
+    today = date.fromisoformat(action['today'])
+    first = today.replace(day=1)
+    last = today.replace(day=calendar.monthrange(today.year, today.month)[1])
+    span = (first.isoformat(), last.isoformat())
+    live = "o.archived=0 AND o.cancelled=0 AND o.direction='payable'"
+    totals = {}
+
+    def bucket(currency):
+        return totals.setdefault(
+            currency,
+            {
+                'currency': currency,
+                'dueInMonth': {'count': 0, 'amountMinor': 0, 'paidMinor': 0, 'remainingMinor': 0},
+                'paidInMonthMinor': 0,
+                'overdueMinor': 0,
+                'overdueCount': 0,
+            },
+        )
+
+    for currency, count, amount, paid in db.execute(
+        'SELECT o.currency,count(*),sum(o.amount_minor),sum('
+        + PAID_SQL
+        + ') FROM obligations o WHERE '
+        + live
+        + ' AND o.due_date BETWEEN ? AND ? GROUP BY o.currency',
+        span,
+    ):
+        bucket(currency)['dueInMonth'] = {
+            'count': count,
+            'amountMinor': amount,
+            'paidMinor': paid,
+            'remainingMinor': amount - paid,
+        }
+    for currency, paid in db.execute(
+        "SELECT o.currency,sum(p.amount_minor) FROM payments p JOIN obligations o ON o.id=p.obligation_id WHERE p.status='recorded' AND o.direction='payable' AND p.paid_on BETWEEN ? AND ? GROUP BY o.currency",
+        span,
+    ):
+        bucket(currency)['paidInMonthMinor'] = paid
+    for currency, count, remaining in db.execute(
+        'SELECT o.currency,count(*),sum(o.amount_minor-'
+        + PAID_SQL
+        + ') FROM obligations o WHERE '
+        + live
+        + ' AND o.due_date < ? AND o.amount_minor>'
+        + PAID_SQL
+        + ' GROUP BY o.currency',
+        (today.isoformat(),),
+    ):
+        bucket(currency).update(overdueMinor=remaining, overdueCount=count)
+    row = db.execute(
+        'SELECT o.* FROM obligations o WHERE '
+        + live
+        + ' AND o.due_date >= ? AND o.amount_minor>'
+        + PAID_SQL
+        + ' ORDER BY o.due_date,o.created_at,o.id LIMIT 1',
+        (today.isoformat(),),
+    ).fetchone()
+    revision = int(db.execute("SELECT value FROM metadata WHERE key='revision'").fetchone()[0])
+    return {
+        'schema': SCHEMA,
+        'source': SOURCE,
+        'view': 'insights',
+        'today': today.isoformat(),
+        'month': today.isoformat()[:7],
+        'revision': revision,
+        'currencies': [totals[k] for k in sorted(totals)],
+        'nextPayable': obligation_row(db, row) if row is not None else None,
+    }
+
+
 def dashboard(db, action):
     if (
         not isinstance(action, dict)
@@ -1318,6 +1402,8 @@ def dispatch(root, operation, params=None, *, binding):
         connect(root, readonly=operation != 'write', binding=binding) as db,
     ):
         if operation == 'read':
+            if isinstance(action, dict) and action.get('view') == 'insights':
+                return insights(db, action)
             return (
                 dashboard(db, action)
                 if isinstance(action, dict) and action.get('view') == 'dashboard'

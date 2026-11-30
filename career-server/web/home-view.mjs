@@ -11,7 +11,15 @@ import {
 } from './workspace-domain.mjs';
 import { mountWorkspaceHome } from './workspace-home.mjs';
 import { readCareerApplications, careerTracks } from './career-view.mjs';
-import { dayRead, money } from './day-domain.mjs';
+import {
+  readWorkspaceInsights,
+  readFinanceInsights,
+  pulseBlock,
+  projectsBlock,
+  carteraBlock,
+  careerBlock,
+} from './insights.mjs';
+import { hideTooltip } from './charts.mjs';
 
 export function createHome({ content, api, epoch, session, el, title, p, link, announce }) {
   let active = false,
@@ -25,6 +33,11 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
     b.addEventListener('click', fn);
     return b;
   };
+  const settled = (result, at) => ({
+    result:
+      result.status === 'fulfilled' ? { status: 'ok', value: result.value } : { status: 'failed' },
+    at,
+  });
   async function render({ focusTitle = false } = {}) {
     if (!active) return;
     const request = ++serial,
@@ -40,6 +53,7 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
         message: 'Reuniendo tus próximos pasos…',
       }),
     );
+    // Each source is read once, in parallel; one failing never hides the others.
     const results = await Promise.allSettled([
       workspaceRead(api, 'read', { view: 'dashboard', today: day }),
       workspaceRead(api, 'read', {
@@ -48,13 +62,13 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
         filters: { archived: false, plannedFrom: start, plannedTo: plusDays(start, 6) },
       }),
       readCareerApplications(api),
-      dayRead(api, { from: day, to: plusDays(day, 7), today: day, view: 'home' }),
+      readWorkspaceInsights(api, day),
+      readFinanceInsights(api, day),
     ]);
+    const readAt = new Date();
     if (!active || request !== serial || at !== epoch() || hash !== location.hash) return;
     let dashboard = null,
       week = null,
-      career = null,
-      dayValue = null,
       workspaceError = false;
     try {
       if (results[0].status === 'fulfilled') dashboard = validateDashboard(results[0].value);
@@ -64,8 +78,9 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
       dashboard = null;
       workspaceError = true;
     }
-    if (results[2].status === 'fulfilled') career = results[2].value;
-    if (results[3].status === 'fulfilled') dayValue = results[3].value;
+    const career = settled(results[2], readAt),
+      insights = settled(results[3], readAt),
+      finance = settled(results[4], readAt);
     let taskContext = new Map(),
       contextKnown = false;
     if (dashboard && week && week.revision !== dashboard.todayTasks.revision) week = null;
@@ -127,6 +142,22 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
     if (!active || request !== serial || at !== epoch() || hash !== location.hash) return;
     mounted?.dispose();
     mounted = null;
+    hideTooltip();
+    const retry = () => void render({ focusTitle: true });
+    const realm = session()?.realm;
+    // The week counts come from the same revision as the dashboard, or are not shown.
+    const sameRevision =
+      insights.result.status === 'ok' &&
+      dashboard &&
+      insights.result.value.revision === dashboard.todayTasks.revision;
+    const pulse = pulseBlock({ ...insights, day, onRetry: retry });
+    const projects = projectsBlock({ ...insights, onRetry: retry });
+    const sourcesRow = E(
+      'div',
+      { class: 'dash-sources-row' },
+      carteraBlock({ ...finance, day, onRetry: retry }),
+      careerBlock({ ...career, realm, onRetry: retry }),
+    );
     if (dashboard && contextKnown) {
       const allowed = (task) => {
         const target = taskContext.get(task.id);
@@ -146,6 +177,11 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
         },
         onRefresh: () => void render({ focusTitle: true }),
         focusTitle,
+        weekInsights: sameRevision ? insights.result.value.week.days : null,
+        insightsAt: readAt,
+        pulse,
+        projectsBlock: projects,
+        sourcesRow,
       });
       const focal = content.querySelector('.workspace-now [data-workspace-record]'),
         context = focal ? taskContext.get(focal.dataset.workspaceRecord) : null;
@@ -163,7 +199,7 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
       content.replaceChildren(
         E(
           'div',
-          { class: 'workspace workspace-home' },
+          { class: 'workspace workspace-home home-desk' },
           E('header', { class: 'workspace-home-heading' }, E('div', {}, title('Hoy'))),
           E(
             'section',
@@ -187,6 +223,9 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
               link('Abrir Organizar', '#/tasks', 'secondary'),
             ),
           ),
+          pulse,
+          projects,
+          sourcesRow,
         ),
       );
     }
@@ -215,6 +254,7 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
               : 'No disponible',
         ),
       );
+    const careerValue = career.result.status === 'ok' ? career.result.value : null;
     sources.append(
       E(
         'ul',
@@ -228,10 +268,18 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
           '#/tasks',
         ),
         sourceRow(
+          'Cartera',
+          finance.result.status === 'ok' ? 'available' : 'unavailable',
+          finance.result.status === 'ok'
+            ? 'Compromisos y pagos registrados en este equipo.'
+            : 'La consulta falló; no se puede afirmar que no haya pagos.',
+          '#/cartera',
+        ),
+        sourceRow(
           'Career · candidaturas',
-          career?.status === 'available' ? 'available' : 'unavailable',
-          career?.status === 'available'
-            ? career.applications.length
+          careerValue?.status === 'available' ? 'available' : 'unavailable',
+          careerValue?.status === 'available'
+            ? careerValue.applications.length
               ? 'Consulta de hasta 20 registros · Sólo lectura.'
               : 'Fuente consultada: no hay candidaturas en este corte.'
             : 'La fuente no pudo consultarse. Los objetivos siguen separados.',
@@ -245,88 +293,6 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
         ),
       ),
     );
-    const careerNext =
-      career?.status === 'available'
-        ? career.applications
-            .filter((row) => row.next_action && !['rejected', 'withdrawn'].includes(row.status))
-            .sort(
-              (a, b) =>
-                (a.next_followup_at ?? '9999').localeCompare(b.next_followup_at ?? '9999') ||
-                a.id.localeCompare(b.id),
-            )[0]
-        : null;
-    if (careerNext)
-      root.append(
-        E(
-          'section',
-          {
-            class: 'app-section app-career-followup',
-            'data-career-application': careerNext.id,
-            'data-version': careerNext.version,
-            'data-source-id': career.sourceID,
-            'data-source-instance': career.instanceID,
-          },
-          E('h2', {}, 'Seguimiento de Career'),
-          link(
-            careerNext.next_action,
-            '#/career/applications/' + careerNext.id,
-            'workspace-focal-title',
-          ),
-          p(careerNext.opportunity.company + ' · Guardado en la fuente de candidaturas'),
-          careerNext.next_followup_at
-            ? p('Seguimiento: ' + careerNext.next_followup_at.slice(0, 10))
-            : null,
-        ),
-      );
-    if (dayValue) {
-      const obligations = dayValue.items
-        .filter((item) => item.sourceType === 'obligation' && !item.snoozed)
-        .slice(0, 3);
-      if (obligations.length)
-        root.append(
-          E(
-            'section',
-            { class: 'app-section' },
-            E(
-              'div',
-              { class: 'workspace-section-head' },
-              E('h2', {}, 'Cartera por revisar'),
-              link('Ver Cartera', '#/cartera', 'workspace-text-link'),
-            ),
-            E(
-              'ul',
-              { class: 'workspace-rows' },
-              ...obligations.map((row) =>
-                E(
-                  'li',
-                  {},
-                  link(row.title, row.href),
-                  p(money(row.remainingMinor, row.currency), 'workspace-meta'),
-                ),
-              ),
-            ),
-          ),
-        );
-      if (
-        dayValue.truncated ||
-        dayValue.coverage?.output?.complete === false ||
-        ['personal', 'finance'].some((key) =>
-          ['unavailable', 'not_permitted'].includes(dayValue.sources[key]?.status),
-        )
-      )
-        root.append(
-          p(
-            'La vista del día es parcial. Abre las secciones para revisar la información disponible.',
-            'app-partial',
-          ),
-        );
-    } else
-      root.append(
-        p(
-          'Atención y Cartera no pudieron resumirse. Puedes comprobarlas desde sus secciones.',
-          'app-partial',
-        ),
-      );
     root.append(sources);
     if (focusTitle) content.querySelector('#main-title')?.focus();
   }
@@ -338,12 +304,14 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
     },
     leave() {
       serial++;
+      hideTooltip();
       mounted?.dispose();
       mounted = null;
     },
     reset() {
       active = false;
       serial++;
+      hideTooltip();
       mounted?.dispose();
       mounted = null;
       grants = [];

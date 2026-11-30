@@ -34,6 +34,83 @@ WIRE_LIMIT = 65536
 RESULT_LIMIT = 4194304
 
 
+# Fictional companies for the examples realm only; shape of the career reader rows.
+def _example(identity, status, company, title, city, applied, action, followup):
+    return {
+        'id': identity,
+        'version': 1,
+        'status': status,
+        'applied_at': applied,
+        'next_action': action,
+        'next_followup_at': followup,
+        'opportunity': {'company': company, 'title': title, 'city': city, 'country': 'MX'},
+    }
+
+
+EXAMPLE_APPLICATIONS = (
+    _example(
+        '0d7f6c55-2a43-4c5e-9a10-1f0e8c4b2a01',
+        'sent',
+        'Taller Norte (ejemplo)',
+        'Prácticas de software',
+        'Guadalajara',
+        '2026-11-10T16:00:00Z',
+        'Confirmar recepción',
+        '2026-12-02T16:00:00Z',
+    ),
+    _example(
+        '0d7f6c55-2a43-4c5e-9a10-1f0e8c4b2a02',
+        'sent',
+        'Mesa Clara (ejemplo)',
+        'Prácticas de datos',
+        'Zapopan',
+        '2026-11-18T16:00:00Z',
+        None,
+        None,
+    ),
+    _example(
+        '0d7f6c55-2a43-4c5e-9a10-1f0e8c4b2a03',
+        'ack',
+        'Puerto Ámbar (ejemplo)',
+        'Prácticas de QA',
+        'Guadalajara',
+        '2026-11-04T16:00:00Z',
+        'Preparar portafolio',
+        '2026-12-05T16:00:00Z',
+    ),
+    _example(
+        '0d7f6c55-2a43-4c5e-9a10-1f0e8c4b2a04',
+        'oa',
+        'Cerro Azul (ejemplo)',
+        'Prácticas de producto',
+        'Remoto',
+        '2026-10-28T16:00:00Z',
+        'Resolver la evaluación técnica',
+        '2026-12-01T16:00:00Z',
+    ),
+    _example(
+        '0d7f6c55-2a43-4c5e-9a10-1f0e8c4b2a05',
+        'interview',
+        'Faro Bajo (ejemplo)',
+        'Prácticas de software',
+        'Guadalajara',
+        '2026-10-20T16:00:00Z',
+        'Ensayar la entrevista técnica',
+        '2026-12-03T16:00:00Z',
+    ),
+    _example(
+        '0d7f6c55-2a43-4c5e-9a10-1f0e8c4b2a06',
+        'rejected',
+        'Río Lento (ejemplo)',
+        'Prácticas de diseño',
+        'Remoto',
+        '2026-10-12T16:00:00Z',
+        None,
+        None,
+    ),
+)
+
+
 def encoded(value):
     return json.dumps(
         value, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False
@@ -228,7 +305,7 @@ class Broker:
                 'instanceID': '8b900094-32ef-4528-a2d3-ed18a0b54d1e',
                 'readOnly': True,
                 'observedAt': datetime.now(timezone.utc).isoformat(),
-                'applications': [],
+                'applications': [dict(row) for row in EXAMPLE_APPLICATIONS],
                 'truncated': False,
             }
         unavailable = {

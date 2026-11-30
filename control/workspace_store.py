@@ -1297,6 +1297,125 @@ def page(db, action, search=False):
     }
 
 
+INSIGHT_ZONE = "America/Mazatlan"
+INSIGHT_WEEKS = 8
+INSIGHT_PROJECTS = 6
+
+
+def insights(db, action):
+    """Aggregates for the visual home: counts only, plus active project names.
+
+    The week runs Monday to Sunday around the civil date the caller sends.
+    Completions are bucketed by their local (America/Mazatlan) civil week.
+    Archived tasks are left out, except completions, which stay counted.
+    """
+    if (
+        not isinstance(action, dict)
+        or set(action) != {"view", "today"}
+        or action["view"] != "insights"
+        or civil(action["today"]) is None
+    ):
+        raise StoreError("invalid_request")
+    from zoneinfo import ZoneInfo
+
+    zone = ZoneInfo(INSIGHT_ZONE)
+    today = date.fromisoformat(action["today"])
+    start = today - timedelta(days=today.weekday())
+    days = [(start + timedelta(days=i)).isoformat() for i in range(7)]
+    planned = "json_extract(payload,'$.plannedDate')"
+    due = "json_extract(payload,'$.dueDate')"
+    week = {
+        day: {"date": day, "planned": 0, "plannedCompleted": 0, "due": 0, "dueOpen": 0}
+        for day in days
+    }
+    for day, total, done in db.execute(
+        "SELECT "
+        + planned
+        + ",count(*),sum(status='completed') FROM objects WHERE entity='task' AND archived=0 AND "
+        + planned
+        + " BETWEEN ? AND ? GROUP BY 1",
+        (days[0], days[-1]),
+    ):
+        week[day].update(planned=total, plannedCompleted=done)
+    for day, total, open_count in db.execute(
+        "SELECT "
+        + due
+        + ",count(*),sum(status!='completed') FROM objects WHERE entity='task' AND archived=0 AND "
+        + due
+        + " BETWEEN ? AND ? GROUP BY 1",
+        (days[0], days[-1]),
+    ):
+        week[day].update(due=total, dueOpen=open_count)
+    open_where = "entity='task' AND archived=0 AND status!='completed'"
+    one = lambda sql, values=(): db.execute(sql, values).fetchone()[0]
+    tasks = {
+        "open": one("SELECT count(*) FROM objects WHERE " + open_where),
+        "overdue": one(
+            "SELECT count(*) FROM objects WHERE " + open_where + " AND " + due + " < ?",
+            (today.isoformat(),),
+        ),
+        "today": one(
+            "SELECT count(*) FROM objects WHERE "
+            + open_where
+            + " AND ("
+            + planned
+            + "=? OR "
+            + due
+            + "=?)",
+            (today.isoformat(), today.isoformat()),
+        ),
+        "unplanned": one(
+            "SELECT count(*) FROM objects WHERE " + open_where + " AND " + planned + " IS NULL"
+        ),
+    }
+    first = start - timedelta(weeks=INSIGHT_WEEKS - 1)
+    buckets = {(first + timedelta(weeks=i)).isoformat(): 0 for i in range(INSIGHT_WEEKS)}
+    # A UTC day of margin on each side; the local week decides the bucket.
+    lower = (first - timedelta(days=1)).isoformat()
+    for (stamp,) in db.execute(
+        "SELECT json_extract(payload,'$.completedAt') FROM objects WHERE entity='task' AND status='completed' AND json_extract(payload,'$.completedAt') >= ?",
+        (lower,),
+    ):
+        local = datetime.fromisoformat(timestamp(stamp)[:-1] + "+00:00").astimezone(zone).date()
+        key = (local - timedelta(days=local.weekday())).isoformat()
+        if key in buckets:
+            buckets[key] += 1
+    projects = []
+    rows = db.execute(
+        "SELECT p.id,p.title,json_extract(p.payload,'$.area'),count(t.id),coalesce(sum(t.status='completed'),0),"
+        "coalesce(sum(t.status!='completed' AND json_extract(t.payload,'$.dueDate') < ?),0),max(p.updated_at,coalesce(max(t.updated_at),'')) "
+        "FROM objects p LEFT JOIN objects t ON t.entity='task' AND t.archived=0 AND json_extract(t.payload,'$.projectId')=p.id "
+        "WHERE p.entity='project' AND p.archived=0 AND p.status='active' GROUP BY p.id ORDER BY 7 DESC,p.id LIMIT ?",
+        (today.isoformat(), INSIGHT_PROJECTS),
+    )
+    for identity, title, area, total, done, late, _activity in rows:
+        projects.append(
+            {
+                "id": identity,
+                "title": title,
+                "area": area,
+                "tasks": total,
+                "completed": done,
+                "overdue": late,
+            }
+        )
+    active = one(
+        "SELECT count(*) FROM objects WHERE entity='project' AND archived=0 AND status='active'"
+    )
+    return {
+        "schema": SCHEMA,
+        "source": SOURCE,
+        "view": "insights",
+        "today": today.isoformat(),
+        "zone": INSIGHT_ZONE,
+        "revision": int(business_metadata(db)["revision"]),
+        "week": {"start": days[0], "days": [week[d] for d in days]},
+        "tasks": tasks,
+        "completedByWeek": [{"weekStart": k, "count": v} for k, v in buckets.items()],
+        "projects": {"total": active, "items": projects},
+    }
+
+
 def dashboard(db, action):
     if (
         not isinstance(action, dict)
@@ -1683,6 +1802,8 @@ def dispatch(root, operation, params=None, *, binding):
         if operation == "read":
             if isinstance(action, dict) and action.get("view") == "target_context":
                 return target_context(db, action)
+            if isinstance(action, dict) and action.get("view") == "insights":
+                return insights(db, action)
             result = (
                 dashboard(db, action)
                 if isinstance(action, dict) and action.get("view") == "dashboard"

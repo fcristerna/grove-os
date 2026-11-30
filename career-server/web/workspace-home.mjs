@@ -9,6 +9,7 @@ import {
   dateLabel,
   recordHref,
 } from './workspace-domain.mjs';
+import { dayColumns, attachTooltip, tableView, freshness } from './charts.mjs';
 const compact = (...nodes) => nodes.filter((n) => n !== null && n !== undefined && n !== false);
 export function workspaceTaskSummary({
   value,
@@ -104,6 +105,11 @@ export function mountWorkspaceHome({
   onRefresh = () => {},
   onOpen = () => {},
   focusTitle = false,
+  weekInsights = null,
+  insightsAt = null,
+  pulse = null,
+  projectsBlock = null,
+  sourcesRow = null,
 }) {
   validateDashboard(value);
   if (weekValue) validatePage(weekValue, 'task');
@@ -187,10 +193,8 @@ export function mountWorkspaceHome({
     ),
   );
   const rest = value.todayTasks.items.filter((t) => t.id !== focal?.id).slice(0, 4);
-  if (rest.length) {
-    main.classList.add('ui-with-today');
-    main.append(
-      E(
+  const todaySection = rest.length
+    ? E(
         'section',
         { 'aria-labelledby': 'workspace-today-title', class: 'workspace-today' },
         E(
@@ -200,9 +204,8 @@ export function mountWorkspaceHome({
           a('Ver todos', '#/tasks?day=' + day, 'workspace-text-link'),
         ),
         E('ul', { class: 'workspace-home-rows' }, ...rest.map(row)),
-      ),
-    );
-  }
+      )
+    : null;
   const context = value.overdueTasks.total
     ? E(
         'aside',
@@ -230,6 +233,11 @@ export function mountWorkspaceHome({
         ),
       )
     : null;
+  // Today's list and the overdue review share the column beside Continuar.
+  if (todaySection || context) {
+    main.classList.add('ui-with-today');
+    main.append(E('div', { class: 'dash-side' }, todaySection, context));
+  }
   const days = Array.from({ length: 7 }, (_, i) => plusDays(start, i));
   const week = E(
     'section',
@@ -246,6 +254,26 @@ export function mountWorkspaceHome({
       a('Planear semana', '#/plan?week=' + start, 'workspace-text-link'),
     ),
   );
+  const counts = weekInsights ? Object.fromEntries(weekInsights.map((d) => [d.date, d])) : null,
+    peak = weekInsights ? Math.max(0, ...weekInsights.map((d) => Math.max(d.planned, d.due))) : 0;
+  const countText = (d) =>
+    (d.planned === 1 ? '1 planeado' : d.planned + ' planeados') +
+    ' · ' +
+    (d.due === 1 ? '1 vence' : d.due + ' vencen');
+  if (counts)
+    week.append(
+      E(
+        'ul',
+        { class: 'dash-legend dash-week-legend' },
+        E('li', {}, E('i', { class: 'dash-key', 'data-series': 'planned' }), 'Planeado'),
+        E('li', {}, E('i', { class: 'dash-key', 'data-series': 'due' }), 'Vence'),
+        E(
+          'li',
+          { class: 'dash-scale' },
+          peak ? 'El día más cargado tiene ' + peak : 'Sin fechas esta semana',
+        ),
+      ),
+    );
   if (weekValue) {
     const partial = weekValue.total > weekValue.items.length;
     const byDay = days.map((date) => weekValue.items.filter((task) => task.plannedDate === date));
@@ -265,14 +293,17 @@ export function mountWorkspaceHome({
         weekday: 'short',
         timeZone: 'UTC',
       }).format(new Date(date + 'T12:00:00Z'));
-      const count = byDay[index].length;
-      const summary = partial
-        ? 'corte parcial'
-        : count === 0
-          ? 'sin pendientes'
-          : count === 1
-            ? 'un pendiente'
-            : count + ' pendientes';
+      const count = byDay[index].length,
+        info = counts?.[date];
+      const summary = info
+        ? countText(info).replace(' · ', ', ')
+        : partial
+          ? 'corte parcial'
+          : count === 0
+            ? 'sin pendientes'
+            : count === 1
+              ? 'un pendiente'
+              : count + ' pendientes';
       const tab = E(
         'button',
         {
@@ -293,13 +324,37 @@ export function mountWorkspaceHome({
           { class: 'home-week-number', 'aria-hidden': 'true' },
           String(Number(date.slice(-2))),
         ),
-        E(
-          'span',
-          { class: 'home-week-marks', 'aria-hidden': 'true' },
-          ...Array.from({ length: Math.min(count, 3) }, () => E('i', {})),
-        ),
+        info
+          ? dayColumns(info.planned, info.due, peak)
+          : E(
+              'span',
+              { class: 'home-week-marks', 'aria-hidden': 'true' },
+              ...Array.from({ length: Math.min(count, 3) }, () => E('i', {})),
+            ),
       );
       if (date === day) tab.setAttribute('aria-current', 'date');
+      if (info)
+        attachTooltip(tab, () => [
+          [
+            String(info.planned),
+            (info.planned === 1 ? 'planeado' : 'planeados') +
+              (info.plannedCompleted
+                ? ' · ' +
+                  info.plannedCompleted +
+                  ' ' +
+                  (info.plannedCompleted === 1 ? 'terminado' : 'terminados')
+                : ''),
+            'planned',
+          ],
+          [
+            String(info.due),
+            (info.due === 1 ? 'vence' : 'vencen') +
+              (info.due
+                ? ' · ' + info.dueOpen + ' ' + (info.dueOpen === 1 ? 'abierto' : 'abiertos')
+                : ''),
+            'due',
+          ],
+        ]);
       return tab;
     });
     function showDay(index) {
@@ -334,7 +389,12 @@ export function mountWorkspaceHome({
         E(
           'div',
           { class: 'home-day-heading' },
-          E('h3', {}, dateLabel(date, { weekday: 'long', month: 'long' })),
+          E(
+            'div',
+            {},
+            E('h3', {}, dateLabel(date, { weekday: 'long', month: 'long' })),
+            counts?.[date] ? E('p', { class: 'dash-day-counts' }, countText(counts[date])) : null,
+          ),
           add,
         ),
         list,
@@ -392,6 +452,21 @@ export function mountWorkspaceHome({
       ),
     ),
   );
+  if (counts && weekValue)
+    week.append(
+      tableView(
+        'Pendientes de la semana por día',
+        ['Día', 'Planeados', 'Terminados de lo planeado', 'Vencen', 'Vencen y siguen abiertos'],
+        weekInsights.map((d) => [
+          dateLabel(d.date, { weekday: 'short' }),
+          d.planned,
+          d.plannedCompleted,
+          d.due,
+          d.dueOpen,
+        ]),
+      ),
+      freshness('Organizar · este equipo', insightsAt),
+    );
   const projects = E(
     'section',
     { class: 'workspace-project-focus', 'aria-labelledby': 'workspace-project-title' },
@@ -458,8 +533,10 @@ export function mountWorkspaceHome({
     'div',
     { class: 'workspace workspace-home home-desk', 'data-workspace-view': 'home' },
     header,
-    E('div', { class: 'workspace-home-grid' }, main, context),
-    E('div', { class: 'home-planning' }, week, projects),
+    pulse,
+    E('div', { class: 'workspace-home-grid' }, main),
+    E('div', { class: 'home-planning' }, week, projectsBlock ?? projects),
+    sourcesRow,
   );
   mount.replaceChildren(root);
   if (focusTitle) root.querySelector('#main-title')?.focus();
