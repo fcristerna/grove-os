@@ -91,8 +91,8 @@
     titles and figures at 600 and text at 400. Tracking tightens as size grows. */
   --font-display: Onest, system-ui, sans-serif;
   --font-text: Onest, system-ui, sans-serif;
-  /* The wordmark is identity: it changes only on purpose. It stays in Zalando Sans until I decide. */
-  --font-brand: 'Zalando Sans', Onest, system-ui, sans-serif;
+  /* The wordmark is identity: it changes only on purpose. It moved to Onest on 3 Dec 2026. */
+  --font-brand: Onest, system-ui, sans-serif;
   --font-mono: Onest, system-ui, sans-serif;
   --t-caption: 12.5px;
   --l-caption: 18px;
@@ -145,14 +145,6 @@
   --m-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-@font-face {
-  font-family: 'Zalando Sans';
-  src: url('fonts/zalandosans.ttf') format('truetype');
-  font-weight: 200 900;
-  font-stretch: 75% 125%;
-  font-style: normal;
-  font-display: swap;
-}
 @font-face {
   font-family: Onest;
   src: url('fonts/onest.ttf') format('truetype');

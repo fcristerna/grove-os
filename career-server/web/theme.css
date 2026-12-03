@@ -996,7 +996,7 @@
 :root:root :is(strong, b) {
   font-weight: var(--w-semibold);
 }
-/* The wordmark, in the same face as everything else (2 Dec 2026). */
+/* The wordmark, in the same face as everything else (3 Dec 2026). */
 :root:root .wordmark,
 :root:root .brand-link .wordmark {
   font-family: var(--font-brand);
