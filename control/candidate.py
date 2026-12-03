@@ -7,43 +7,43 @@ only: importing performs no I/O and imports nothing from the product.
 The coordinator lives under grove-os/work, never under the old location. That path is now a symbolic link, which SBPL profiles do
 not follow and which directory custody checks refuse.
 
-This is the daily release (adopted 2026-11-29): the v0.20 code with its own
-folders and ports, outside the lab series. v0.12, v0.19 and v0.20 stay frozen.
+v0.21 (2026-11-30) raises the design of the Diario: a white token system shared with
+the landing, and components drawn from studied references. It is a lab candidate
+with its own folders and ports; the Diario stays the only place that receives
+writes, and v0.21 reaches it only through a separate promotion I approve.
 """
 
 from pathlib import Path
 
-LABEL = 'Diario'
-GOAL = 'OS-GROVE-OS-DIARIO'
+LABEL = 'v0.21 Lab'
+GOAL = 'OS-v0.21-DISENO'
 
 _HOME = Path('/Users/owner')
 _PERSONAL = _HOME / 'Documents/trabajo/grove/personal'
 _SUPPORT = _HOME / 'Library/Application Support'
 
 # Coordinator (build inputs, public runtime, QA receipts) and the git worktree.
-CONTROL = _PERSONAL / 'grove-os/work/os-lab-20261129'
-WORKTREE = _PERSONAL / '.review-worktrees/os-lab-20261129'
+CONTROL = _PERSONAL / 'grove-os/work/os-lab-20261130'
+WORKTREE = _PERSONAL / '.review-worktrees/os-lab-20261130'
 # Installed release and its private data, separate from every other candidate.
-APP = _SUPPORT / 'Grove OS Diario App'
-DATA = _SUPPORT / 'Grove OS Diario'
+APP = _SUPPORT / 'Grove OS v0.21 Lab App'
+DATA = _SUPPORT / 'Grove OS v0.21 Lab'
 # Career private source: read-only, through its reader key only.
 CAREER_SOURCE = _SUPPORT / 'Grove OS Career/source'
-# Loopback ports of the per-realm Node servers, outside the lab series (19972-19991).
-PORTS = {'owner': 19930, 'examples': 19931}
+# Loopback ports of the per-realm Node servers: next in the lab series (free on 2026-11-30).
+PORTS = {'owner': 19992, 'examples': 19993}
 # The Owner realm of this candidate holds real records, so Career is read from its source.
 CAREER_FOR_OWNER = True
 
 # The one real Owner admitted for a single read-only copy into this candidate.
-# Chosen on 2026-11-29 from metadata and receipts only: v0.12 holds the newest
-# parity copy of the legacy Owner (2026-11-24) and no store changed since.
-# Rechecked for the Diario the same day: the v0.19 and v0.20 Owners are
-# untouched parity copies of v0.12 (no store written after their imports at 19:05
-# and 20:54), and the legacy Owner was not written after its copy, so v0.12 stays the source.
+# Since 2026-11-30 the Diario is the only place that receives my writes, so its
+# Owner is the source. Identity from the import receipt (MIGRATION_REAL.json,
+# target). It is copied only while the Diario is closed, and I close it myself.
 REAL_SOURCE = {
-    'kind': 'v0.12',
-    'context': _SUPPORT / 'Grove OS v0.12/contexts/owner',
-    'contextID': 'aef46243-2d7d-5d33-afc1-f4d2c6830603',
-    'datasetID': '8e767c7c-020e-4513-bd16-371002e22ded',
+    'kind': 'Diario',
+    'context': _SUPPORT / 'Grove OS Diario/contexts/owner',
+    'contextID': '9c6574a6-6e8a-57b5-b024-9e1cee29bd7b',
+    'datasetID': '05d448ef-a4e4-4126-936f-7332ea593ddb',
 }
 
 PYTHON = '/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python'

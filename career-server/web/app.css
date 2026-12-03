@@ -170,17 +170,17 @@
 
 /* A composed light workspace. Canonical records, routes and state labels stay unchanged. */
 :root {
-  --background: #f7f8fa;
-  --foreground: #252428;
-  --card: #fff;
-  --border: #e3e5e9;
-  --muted: #f0f1f4;
-  --muted-foreground: #62646c;
-  --input: #a5a7af;
-  --sidebar: #fbfbfc;
-  --sidebar-border: #e6e7eb;
-  --primary: #6f0303;
-  --accent: #6f0303;
+  --background: var(--n-50);
+  --foreground: var(--n-800);
+  --card: var(--n-0);
+  --border: var(--n-150);
+  --muted: var(--n-100);
+  --muted-foreground: var(--n-500);
+  --input: var(--n-400);
+  --sidebar: var(--n-25);
+  --sidebar-border: var(--n-150);
+  --primary: var(--accent);
+  --accent: var(--accent);
   --sidebar-width: 14rem;
   --shell-height: 4.75rem;
   --radius: 0.8rem;
@@ -235,7 +235,7 @@ body {
   height: 36px;
   padding: 7px;
   border-radius: 50%;
-  background: #f5eaea;
+  background: var(--n-100);
 }
 .profile-name > span {
   font-size: 0.75rem;
@@ -255,7 +255,7 @@ body {
 .navigation-label {
   font-size: 0.75rem;
   font-weight: 550;
-  color: #72747d;
+  color: var(--n-500);
   padding: 0.2rem 0.8rem 0.65rem;
 }
 .navigation-group {
@@ -266,18 +266,18 @@ body {
   padding: 0.7rem 0.85rem;
   border-radius: 0.7rem;
   font-size: 0.9rem;
-  color: #62646c;
+  color: var(--n-500);
 }
 .side-panel .area-navigation a .lucide-icon {
   width: 19px;
   height: 19px;
 }
 .side-panel .area-navigation a:hover {
-  background: #eff0f3;
+  background: var(--n-100);
   color: var(--foreground);
 }
 .side-panel .area-navigation a[aria-current='page'] {
-  background: #f5eaea;
+  background: var(--n-100);
   border-color: transparent;
   color: var(--primary);
   font-weight: 620;
@@ -301,18 +301,18 @@ body {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #64666e;
+  color: var(--n-500);
 }
 .lab-banner::before {
   content: '';
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #53725f;
+  background: var(--success);
   flex: none;
 }
 html[data-realm='examples'] .lab-banner::before {
-  background: #916c35;
+  background: var(--warning);
 }
 .app-body h1,
 .workspace-heading h1 {
@@ -336,7 +336,7 @@ html[data-realm='examples'] .lab-banner::before {
 }
 .workspace .workspace-nav > .is-current,
 .ops-nav > .is-current {
-  background: #fff;
+  background: var(--n-0);
   border-color: var(--border);
   box-shadow: 0 1px 2px #25242806;
 }
@@ -346,7 +346,7 @@ html[data-realm='examples'] .lab-banner::before {
 }
 .workspace-origin {
   font-size: 0.8rem;
-  color: #666872;
+  color: var(--n-500);
 }
 .workspace-heading {
   margin-bottom: 1.2rem;
@@ -388,7 +388,7 @@ html[data-realm='examples'] .lab-banner::before {
 }
 .workspace-search-launch kbd {
   font-size: 0.75rem;
-  background: #f7f8fa;
+  background: var(--n-50);
   border: 0;
   padding: 0.2rem 0.4rem;
   white-space: nowrap;
@@ -470,9 +470,9 @@ html[data-realm='examples'] .lab-banner::before {
   align-items: center;
 }
 .workspace-tags > span:first-child {
-  color: #6d3434;
-  background: #f7eded;
-  border: 1px solid #ecd9d9;
+  color: var(--accent-700);
+  background: var(--n-100);
+  border: 1px solid var(--accent-track);
   border-radius: 2rem;
   padding: 0.2rem 0.6rem;
   font-weight: 550;
@@ -526,14 +526,14 @@ html[data-realm='examples'] .lab-banner::before {
 .workspace-week-grid {
   margin-top: 1rem;
   border-radius: 0.9rem;
-  background: #fff;
+  background: var(--n-0);
 }
 .workspace-home .workspace-day {
   min-height: 154px;
   padding: 1rem 0.8rem 0.65rem;
 }
 .workspace-home .workspace-day[data-today='true'] {
-  background: #fcf7f7;
+  background: var(--n-50);
   box-shadow: inset 0 2px 0 var(--primary);
 }
 .workspace-home .workspace-day h3 {
@@ -542,7 +542,7 @@ html[data-realm='examples'] .lab-banner::before {
   margin-bottom: 1rem;
 }
 .workspace-home .workspace-day-empty {
-  color: #72747c;
+  color: var(--n-500);
   font-size: 0.8rem;
 }
 .workspace-home .workspace-day-add {
@@ -554,7 +554,7 @@ html[data-realm='examples'] .lab-banner::before {
   border: 0;
 }
 .workspace-project-rows {
-  background: #fff;
+  background: var(--n-0);
   border: 1px solid var(--border);
   border-radius: 0.9rem;
   padding: 0 1.3rem;
@@ -603,7 +603,7 @@ html[data-realm='examples'] .lab-banner::before {
   font-size: 0.75rem;
   border-radius: 2rem;
   padding: 0.18rem 0.55rem;
-  background: #f0f1f4;
+  background: var(--n-100);
 }
 .app-example-note {
   border-radius: 0.6rem;
@@ -613,7 +613,7 @@ html[data-realm='examples'] .lab-banner::before {
 .workspace-filter-tools,
 .ops-filter-tools {
   padding: 1rem;
-  background: #fff;
+  background: var(--n-0);
   border: 1px solid var(--border);
   border-radius: 0.8rem;
   gap: 1rem;
@@ -623,7 +623,7 @@ html[data-realm='examples'] .lab-banner::before {
   border-radius: 2rem;
 }
 .workspace-rows {
-  background: #fff;
+  background: var(--n-0);
   border: 1px solid var(--border);
   border-radius: 0.85rem;
   padding: 0 1.2rem;
@@ -654,8 +654,8 @@ html[data-realm='examples'] .lab-banner::before {
 .workspace-empty,
 .ops-empty {
   padding: 1.5rem;
-  background: #fff;
-  border: 1px dashed #d1d3da;
+  background: var(--n-0);
+  border: 1px dashed var(--n-300);
   border-radius: 0.85rem;
   margin-top: 1rem;
 }
@@ -669,7 +669,7 @@ html[data-realm='examples'] .lab-banner::before {
 .workspace-editor,
 .ops-form {
   padding: 1.6rem;
-  background: #fff;
+  background: var(--n-0);
   border: 1px solid var(--border);
   border-radius: 0.9rem;
   margin-top: 1.4rem;
@@ -680,9 +680,9 @@ html[data-realm='examples'] .lab-banner::before {
 .ops-field input,
 .ops-field select,
 .ops-field textarea {
-  border-color: #a5a7af;
+  border-color: var(--n-400);
   border-radius: 0.55rem;
-  background: #fff;
+  background: var(--n-0);
   min-height: 46px;
 }
 .workspace-field > label,
@@ -693,7 +693,7 @@ html[data-realm='examples'] .lab-banner::before {
 .workspace-facts,
 .ops-facts {
   padding: 1.4rem;
-  background: #fff;
+  background: var(--n-0);
   border: 1px solid var(--border);
   border-radius: 0.85rem;
   gap: 0.85rem 1.5rem;
@@ -711,9 +711,9 @@ html[data-realm='examples'] .lab-banner::before {
   padding: 1.5rem 0;
 }
 .app-source-note {
-  border: 1px solid #e0d9c9;
-  border-left: 3px solid #9c8452;
-  background: #fcfaf5;
+  border: 1px solid var(--n-200);
+  border-left: 3px solid var(--warning);
+  background: var(--n-25);
   border-radius: 0.5rem;
   margin-block: 1.25rem;
 }
@@ -730,12 +730,12 @@ p.app-source-note {
 }
 .ops-item,
 .ops-obligation {
-  background: #fff;
+  background: var(--n-0);
   border-color: var(--border);
   border-radius: 0.85rem;
 }
 .ops-agenda-grid {
-  background: #fff;
+  background: var(--n-0);
   border-radius: 0.9rem;
 }
 .primary,
@@ -820,7 +820,7 @@ button:active,
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     border: 1px solid var(--border);
-    background: #fff;
+    background: var(--n-0);
     border-radius: 0.85rem;
     overflow: hidden;
   }
@@ -946,9 +946,9 @@ button:active,
 }
 @media (prefers-contrast: more) {
   :root {
-    --muted-foreground: #45464e;
-    --border: #92949d;
-    --input: #757781;
+    --muted-foreground: var(--n-700);
+    --border: var(--n-450);
+    --input: var(--n-500);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -967,7 +967,7 @@ button:active,
   gap: 1rem;
   padding: 1rem 1.15rem;
   margin-top: 1.4rem;
-  background: #fff;
+  background: var(--n-0);
   border: 1px solid var(--border);
   border-radius: 0.8rem;
 }
@@ -1018,11 +1018,11 @@ button:active,
 
 /* Estudios pairs the shape of the month with one canonical row per task. */
 .study-area {
-  --study-ink: var(--foreground, #26262a);
-  --study-quiet: #525d69;
-  --study-line: #dce0e5;
-  --study-plan: #385a79;
-  --study-due: var(--primary, #740909);
+  --study-ink: var(--foreground, var(--n-800));
+  --study-quiet: var(--n-600);
+  --study-line: var(--n-200);
+  --study-plan: var(--data-planned);
+  --study-due: var(--primary, var(--accent));
   container-type: inline-size;
 }
 .study-area .workspace-heading {
@@ -1141,7 +1141,7 @@ button:active,
 }
 .study-month .study-step:hover,
 .study-month button.study-day:hover {
-  background: #eef1f4;
+  background: var(--n-100);
   color: var(--study-ink);
 }
 .study-days {
@@ -1359,7 +1359,7 @@ button:active,
   color: var(--study-plan);
 }
 .study-due {
-  color: #665457;
+  color: var(--n-600);
 }
 .study-dates time {
   color: inherit;

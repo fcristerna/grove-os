@@ -13,6 +13,7 @@ import {
 } from './workspace-domain.mjs';
 import { financeRead, financeHref, money, currencies } from './day-domain.mjs';
 import { block, meter, orderedBars, sparkline, tableView } from './charts.mjs';
+import { weekColumns, dayGrid, gridFacts, partsBar } from './week-charts.mjs';
 
 const count = (v) => Number.isSafeInteger(v) && v >= 0;
 const object = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -57,6 +58,14 @@ export function validateWorkspaceInsights(v, day) {
     v.completedByWeek.length === 8 &&
     v.completedByWeek.every((w) => object(w) && civilDate(w.weekStart) && count(w.count)) &&
     v.completedByWeek[7].weekStart === v.week.start &&
+    Array.isArray(v.completedByDay) &&
+    v.completedByDay.length === 84 &&
+    v.completedByDay.every(
+      (d, i) => object(d) && d.date === plusDays(plusDays(v.week.start, -77), i) && count(d.count),
+    ) &&
+    object(v.openByArea) &&
+    Object.keys(v.openByArea).length === 3 &&
+    Object.keys(areaLabels).every((k) => count(v.openByArea[k])) &&
     object(v.projects) &&
     count(v.projects.total) &&
     Array.isArray(v.projects.items) &&
@@ -157,7 +166,18 @@ function daysUntil(from, to) {
 }
 
 // The name of the number is enough; only the weekly change keeps a note.
-function stat({ label, value, note = null, href, flag = false, extra = null, aria }) {
+// Trend and delta let the weekly change show its sign and arrow, never color alone.
+function stat({
+  label,
+  value,
+  note = null,
+  href,
+  flag = false,
+  extra = null,
+  aria,
+  trend = null,
+  delta = null,
+}) {
   return el(
     'a',
     {
@@ -166,6 +186,8 @@ function stat({ label, value, note = null, href, flag = false, extra = null, ari
       'aria-label': aria,
       'data-flag': flag ? 'true' : 'false',
       'data-zero': value === 0 ? 'true' : 'false',
+      'data-trend': trend,
+      'data-delta': delta,
     },
     el('span', { class: 'dash-stat-label' }, label),
     el('span', { class: 'dash-stat-value' }, String(value)),
@@ -198,7 +220,8 @@ export function pulseBlock({ result, at, pageAt = null, day, onRetry }) {
       ? 'Igual que la semana pasada'
       : plural(Math.abs(delta), delta > 0 ? 'más' : 'menos', delta > 0 ? 'más' : 'menos') +
         ' que la semana pasada';
-  const trend = sparkline(weeks, {
+  // The eight weeks as columns (real counts), the current one in the accent.
+  const trend = weekColumns(weeks, {
     label: 'Terminados por semana, últimas 8: ' + weeks.join(', '),
   });
   const tiles = el(
@@ -235,6 +258,8 @@ export function pulseBlock({ result, at, pageAt = null, day, onRetry }) {
       note: deltaText,
       href: '#/tasks?filter=completed',
       extra: trend,
+      trend: delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat',
+      delta: String(Math.abs(delta)),
       aria:
         plural(current, 'pendiente terminado', 'pendientes terminados') +
         ' esta semana. ' +
@@ -300,11 +325,23 @@ export function projectsBlock({ result, at, pageAt = null, onRetry }) {
           el('span', { class: 'workspace-meta' }, areaLabels[p.area]),
         ),
         p.tasks
-          ? meter({
-              value: p.completed,
-              total: p.tasks,
-              label: p.title + ': ' + p.completed + ' de ' + p.tasks + ' pendientes terminados',
-            })
+          ? partsBar(
+              [
+                { key: 'done', value: p.completed },
+                { key: 'late', value: p.overdue },
+                { key: 'open', value: p.tasks - p.completed - p.overdue },
+              ],
+              {
+                label:
+                  p.title +
+                  ': ' +
+                  p.completed +
+                  ' de ' +
+                  p.tasks +
+                  ' terminados' +
+                  (p.overdue ? ', ' + plural(p.overdue, 'vencido', 'vencidos') : ''),
+              },
+            )
           : el('span', { class: 'dash-meter-none' }, 'Sin pendientes ligados'),
         el(
           'div',
@@ -317,7 +354,14 @@ export function projectsBlock({ result, at, pageAt = null, onRetry }) {
       ),
     ),
   );
-  const body = [list];
+  const body = [
+    partsLegend([
+      ['done', 'Terminados'],
+      ['late', 'Vencidos'],
+      ['open', 'Pendientes'],
+    ]),
+    list,
+  ];
   if (total > items.length)
     body.push(
       el(
@@ -405,16 +449,20 @@ export function carteraBlock({ result, at, pageAt = null, day, onRetry }) {
     ];
     if (due.amountMinor) {
       rows.push(
-        meter({
-          value: due.paidMinor,
-          total: due.amountMinor,
-          label:
-            title +
-            ': pagado ' +
-            money(due.paidMinor, c.currency) +
-            ' de ' +
-            money(due.amountMinor, c.currency),
-        }),
+        partsBar(
+          [
+            { key: 'paid', value: due.paidMinor },
+            { key: 'open', value: due.remainingMinor },
+          ],
+          {
+            label:
+              title +
+              ': pagado ' +
+              money(due.paidMinor, c.currency) +
+              ' de ' +
+              money(due.amountMinor, c.currency),
+          },
+        ),
         el(
           'ul',
           { class: 'dash-legend' },
@@ -555,4 +603,136 @@ export function careerBlock({ result, at, pageAt = null, realm, onRetry }) {
     ),
   );
   return block({ ...base, at: stamp, state: 'ready', body });
+}
+
+// A key for parts bars, written once per block.
+function partsLegend(entries) {
+  return el(
+    'ul',
+    { class: 'dash-legend ds-parts-legend' },
+    ...entries.map(([key, text]) =>
+      el('li', {}, el('i', { class: 'ds-key', 'data-part': key }), text),
+    ),
+  );
+}
+
+const weekdays = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+
+// Consistency: completions by day over twelve weeks. The grid is the frame where each
+// finished task lands on its day; the line above says the same in words.
+export function rhythmBlock({ result, at, pageAt = null, day, onRetry }) {
+  const base = {
+    id: 'ds-rhythm-title',
+    kind: 'rhythm',
+    title: 'Constancia',
+    href: '#/tasks?filter=completed',
+    linkText: 'Ver terminados',
+    source: 'Organizar · este equipo',
+    at,
+    pageAt,
+  };
+  if (result.status !== 'ok')
+    return block({
+      ...base,
+      state: 'failed',
+      onRetry,
+      message: 'La constancia no se pudo calcular. Tus pendientes no cambiaron.',
+    });
+  const days = result.value.completedByDay,
+    facts = gridFacts(days, day);
+  const summary = facts.total
+    ? [
+        el('strong', {}, String(facts.total)),
+        ' ' + (facts.total === 1 ? 'terminado' : 'terminados') + ' en 12 semanas',
+        facts.streak > 1 ? ' · racha de ' + facts.streak + ' días' : '',
+        facts.bestWeekday >= 0 ? ' · más los ' + weekdays[facts.bestWeekday] : '',
+      ]
+    : ['Sin pendientes terminados en estas 12 semanas. Cada uno aparecerá en su día.'];
+  const grid = dayGrid(days, day, {
+    label:
+      'Pendientes terminados por día, últimas 12 semanas: ' +
+      facts.total +
+      ' en total, ' +
+      facts.active +
+      ' días con al menos uno.',
+  });
+  const scale = el(
+    'div',
+    { class: 'ds-grid-scale', 'aria-hidden': 'true' },
+    el('span', {}, 'Menos'),
+    ...[0, 1, 2, 3, 4].map((n) => el('i', { class: 'ds-cell-key', 'data-level': n })),
+    el('span', {}, 'Más'),
+  );
+  const weeks = Array.from({ length: 12 }, (_, w) => days.slice(w * 7, w * 7 + 7));
+  const table = tableView(
+    'Pendientes terminados por día, últimas 12 semanas',
+    ['Semana del', 'L', 'M', 'M', 'J', 'V', 'S', 'D', 'Total'],
+    weeks.map((w) => [
+      dateLabel(w[0].date),
+      ...w.map((d) => (d.date > day ? '—' : d.count)),
+      w.filter((d) => d.date <= day).reduce((n, d) => n + d.count, 0),
+    ]),
+  );
+  return block({
+    ...base,
+    state: 'ready',
+    body: [
+      el('p', { class: 'dash-summary ds-rhythm-summary' }, ...summary.filter(Boolean)),
+      el('div', { class: 'ds-grid-frame' }, grid),
+      scale,
+      table,
+    ],
+  });
+}
+
+// Open work by area: where the load sits today.
+export function areasBlock({ result, at, pageAt = null, onRetry }) {
+  const base = {
+    id: 'ds-areas-title',
+    kind: 'areas',
+    title: 'Abiertos por área',
+    href: '#/tasks',
+    linkText: 'Ver pendientes',
+    source: 'Organizar · este equipo',
+    at,
+    pageAt,
+  };
+  if (result.status !== 'ok')
+    return block({
+      ...base,
+      state: 'failed',
+      onRetry,
+      message: 'El reparto no se pudo calcular. Abre Organizar para revisarlo.',
+    });
+  const v = result.value.openByArea,
+    total = Object.values(v).reduce((a, b) => a + b, 0);
+  if (!total)
+    return block({
+      ...base,
+      state: 'empty',
+      message: 'No hay pendientes abiertos. Lo que captures aparecerá aquí, por área.',
+    });
+  const rows = Object.entries(areaLabels).map(([key, label]) => ({
+    label,
+    value: v[key],
+    href: '#/tasks?area=' + key,
+  }));
+  return block({
+    ...base,
+    state: 'ready',
+    body: [
+      el(
+        'p',
+        { class: 'dash-summary' },
+        el('strong', {}, String(total)),
+        ' ' + (total === 1 ? 'pendiente abierto' : 'pendientes abiertos'),
+      ),
+      orderedBars(rows, { caption: 'Pendientes abiertos por área' }),
+      tableView(
+        'Pendientes abiertos por área',
+        ['Área', 'Abiertos'],
+        rows.map((r) => [r.label, r.value]),
+      ),
+    ],
+  });
 }

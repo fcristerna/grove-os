@@ -33,6 +33,7 @@ import {
 } from './workspace-domain.mjs';
 import { mountWorkspaceHome } from './workspace-home.mjs';
 import { createNavigationContext } from './navigation-context.mjs';
+import { organizarChart } from './section-charts.mjs';
 export { workspaceTaskSummary } from './workspace-home.mjs';
 const compact = (...nodes) => nodes.filter((n) => n !== null && n !== undefined && n !== false);
 const listNames = {
@@ -693,6 +694,20 @@ export function createWorkspace({ content, api, epoch, el, title, p, link, annou
         );
     }
     root.append(pagination(page, r));
+    if (
+      r.entity === 'task' &&
+      !r.q &&
+      !r.area &&
+      !r.priority &&
+      !r.day &&
+      !r.projectId &&
+      !r.goalId &&
+      !r.parentId &&
+      !r.cursor
+    ) {
+      const heading = root.querySelector('.workspace-heading');
+      if (heading && canRead()) void organizarChart(heading, { api, day: today() });
+    }
     syncControls();
     focus(focusTitle);
   }

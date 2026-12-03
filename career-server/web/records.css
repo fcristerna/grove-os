@@ -1,6 +1,6 @@
 /* Let records and actions carry the interface. */
 body {
-  --background: #f6f7f9;
+  --background: var(--n-50);
 }
 [hidden] {
   display: none !important;
@@ -23,7 +23,7 @@ body {
 }
 #profile-context {
   font-size: 0.72rem;
-  color: #666973;
+  color: var(--n-500);
 }
 .frame {
   padding-top: 2.1rem;
@@ -61,7 +61,7 @@ body {
 }
 .workspace-home .workspace-date {
   font-size: 1.12rem;
-  color: #69616a;
+  color: var(--n-500);
   margin: 0;
 }
 .workspace-home-tools {
@@ -104,7 +104,7 @@ body {
 .workspace-now .workspace-section-head h2 {
   font-size: 0.82rem;
   font-weight: 550;
-  color: #65656e;
+  color: var(--n-500);
 }
 .workspace-home .workspace-focal-title {
   font-size: clamp(1.4rem, 1.9vw, 1.8rem);
@@ -160,7 +160,7 @@ body {
   margin-bottom: 0.75rem;
 }
 .workspace-home .workspace-day-add {
-  color: #6d6e77;
+  color: var(--n-500);
 }
 .ui-week-review {
   display: flex;
@@ -189,7 +189,7 @@ body {
 .ui-source-disclosure > summary {
   min-height: 44px;
   cursor: pointer;
-  color: #666973;
+  color: var(--n-500);
   font-size: 0.825rem;
   font-weight: 500;
 }
@@ -376,7 +376,7 @@ body {
   outline: none;
 }
 .workspace-home .workspace-week-grid a.workspace-day-add {
-  color: #656873;
+  color: var(--n-500);
   text-decoration: none;
   font-size: 0.75rem;
   min-height: 40px;
@@ -393,10 +393,10 @@ body {
 
 /* Daily spread. The current task and the selected day each have one distinct place. */
 .home-desk {
-  --home-wine: #651b2a;
-  --home-ink: #282529;
-  --home-quiet: #65606a;
-  --home-line: #ddd9dc;
+  --home-wine: var(--accent);
+  --home-ink: var(--n-800);
+  --home-quiet: var(--n-600);
+  --home-line: var(--n-200);
 }
 .home-desk .workspace-home-heading {
   align-items: center;
@@ -428,10 +428,10 @@ body {
 }
 .home-desk .workspace-now {
   --ws-wine: var(--home-wine);
-  --focus-rule: #e4d6d5;
+  --focus-rule: var(--n-200);
   container: home-focus / inline-size;
-  background: #fbf8f6;
-  background-image: linear-gradient(115deg, #fdfbf9 15%, #fbf8f6 68%, #f5ecec);
+  background: var(--n-25);
+  background-image: linear-gradient(115deg, var(--n-25) 15%, var(--n-25) 68%, var(--n-100));
   color: var(--home-ink);
   border: 1px solid var(--focus-rule);
   border-radius: 9px;
@@ -484,7 +484,7 @@ body {
   grid-column: 1 / -1;
   font-size: 0.95rem;
   line-height: 1.5;
-  color: #594d54;
+  color: var(--n-600);
   max-width: 53ch;
   margin: 0;
 }
@@ -501,7 +501,7 @@ body {
   background: transparent;
   border: 0;
   padding: 0;
-  color: #594d54;
+  color: var(--n-600);
   font: 500 0.8rem/1.5 var(--body);
 }
 .home-desk .workspace-now .workspace-tags > span:first-child {
@@ -509,7 +509,7 @@ body {
   font-weight: 600;
 }
 .home-desk .workspace-now .ui-open-record {
-  --ws-wine: #fff;
+  --ws-wine: var(--n-0);
   grid-column: 1 / -1;
   justify-self: start;
   min-height: 44px;
@@ -522,7 +522,7 @@ body {
   font-weight: 600;
 }
 .home-desk .workspace-now .ui-open-record:hover {
-  background: #4e1421;
+  background: var(--accent-hover);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -610,7 +610,7 @@ body {
 .home-week-strip {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  background: #f5f3f2;
+  background: var(--n-50);
   padding: 0.28rem;
   gap: 1px;
   border-radius: 10px;
@@ -633,10 +633,10 @@ body {
   cursor: pointer;
 }
 .home-week-strip button:hover {
-  background: #e9e4e4;
+  background: var(--n-150);
 }
 .home-week-strip button[aria-selected='true'] {
-  color: #fff;
+  color: var(--n-0);
   background: var(--home-wine);
 }
 .home-week-strip button:focus-visible {
@@ -884,10 +884,10 @@ body {
   font-size: 0.81rem;
 }
 .agenda-entry-meta .agenda-planned {
-  color: #375878;
+  color: var(--data-planned);
 }
 .agenda-entry-meta .agenda-due {
-  color: #763446;
+  color: var(--accent-700);
 }
 .agenda-empty-dates {
   padding-top: 0.2rem;
@@ -902,7 +902,7 @@ body {
 /* Organizar. Each pending record keeps status and dates in stable columns. */
 .task-register-region {
   --task-columns: minmax(0, 1fr) minmax(7.5rem, 0.34fr) minmax(9rem, 0.42fr);
-  --task-line: #e0dadd;
+  --task-line: var(--n-200);
   margin-top: 1.5rem;
   container: task-register / inline-size;
 }
@@ -915,9 +915,9 @@ body {
   padding: 0.64rem 0.72rem;
 }
 .task-register-head {
-  background: #f7f4f3;
+  background: var(--n-50);
   border-radius: 5px 5px 0 0;
-  color: #504950;
+  color: var(--n-700);
   font-size: 0.78rem;
   font-weight: 580;
 }
@@ -930,7 +930,7 @@ body {
   border-bottom: 1px solid var(--task-line);
 }
 .workspace .task-register > li:focus-within {
-  background: #faf5f5;
+  background: var(--n-50);
 }
 .task-register a.workspace-row-title {
   display: inline-flex;
@@ -944,7 +944,7 @@ body {
 .task-dates,
 .task-priority {
   font-size: 0.8rem;
-  color: #615961;
+  color: var(--n-600);
 }
 .task-area,
 .task-dates,
@@ -954,7 +954,7 @@ body {
 .task-state-label {
   font-size: 0.82rem;
   font-weight: 560;
-  color: #4b444b;
+  color: var(--n-700);
 }
 .task-state-label::before {
   content: '';
@@ -967,13 +967,13 @@ body {
   vertical-align: 0.075em;
 }
 .task-state-label[data-task-state='in_progress'] {
-  color: #375878;
+  color: var(--data-planned);
 }
 .task-state-label[data-task-state='in_progress']::before {
   background: currentColor;
 }
 .task-state-label[data-task-state='completed'] {
-  color: #345a4c;
+  color: var(--success);
 }
 .task-state-label[data-task-state='completed']::before {
   border-radius: 1px;
@@ -981,14 +981,14 @@ body {
 }
 .task-priority {
   display: block;
-  color: #763446;
+  color: var(--accent-700);
   padding-left: 0.92rem;
 }
 .task-dates {
   font-variant-numeric: tabular-nums;
 }
 .task-dates time {
-  color: #302931;
+  color: var(--n-800);
 }
 @container task-register (max-width:38rem) {
   .task-register-head {

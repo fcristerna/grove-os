@@ -6,10 +6,10 @@
 :root {
   --ui-control: 8px;
   --ui-surface: 12px;
-  --ui-line: #e4ddd8;
-  --ui-ink: #191414;
-  --ui-quiet: #625c66;
-  --ui-wine: #6f0303;
+  --ui-line: var(--n-200);
+  --ui-ink: var(--n-900);
+  --ui-quiet: var(--n-600);
+  --ui-wine: var(--accent);
 }
 
 /* Two radii: controls and surfaces. */
@@ -84,7 +84,7 @@ html[data-ui-own-create] #shell-capture {
 .workspace .workspace-nav > a:hover,
 .workspace .workspace-nav > button:hover {
   color: var(--ui-ink);
-  border-bottom-color: #cfc2be;
+  border-bottom-color: var(--n-300);
   background: none;
 }
 .study-area.workspace .workspace-nav a {
@@ -132,7 +132,7 @@ html[data-ui-own-create] #shell-capture {
 }
 .ops .agenda-toolbar .ops-tabs > a:hover {
   text-decoration: none;
-  border-bottom-color: #cfc2be;
+  border-bottom-color: var(--n-300);
 }
 /* Atención: period and source on one line. */
 .ui-filter-row {
@@ -279,7 +279,7 @@ details.ui-filters > summary {
   text-underline-offset: 0.2em;
 }
 .dash-stat[data-flag='true'] .dash-stat-value {
-  color: #7a1626;
+  color: var(--critical);
 }
 .dash-stat[data-zero='true'] .dash-stat-value {
   color: var(--ui-quiet);
@@ -378,7 +378,7 @@ details.ui-filters > summary {
   font-weight: 550;
 }
 .home-desk .workspace-now .workspace-tags > span:first-child {
-  color: #594d54;
+  color: var(--n-600);
   font-weight: 500;
 }
 .home-desk .workspace-now .workspace-tags > span[data-strong] {

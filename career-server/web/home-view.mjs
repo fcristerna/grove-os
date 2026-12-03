@@ -18,6 +18,8 @@ import {
   projectsBlock,
   carteraBlock,
   careerBlock,
+  rhythmBlock,
+  areasBlock,
 } from './insights.mjs';
 import { hideTooltip, updatedAt } from './charts.mjs';
 
@@ -153,10 +155,19 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
     const pageAt = readAt;
     const pulse = pulseBlock({ ...insights, pageAt, day, onRetry: retry });
     const projects = projectsBlock({ ...insights, pageAt, onRetry: retry });
+    const cartera = carteraBlock({ ...finance, pageAt, day, onRetry: retry });
+    // Projects follow the week; beside them, consistency and the open load by area.
+    const rhythm = rhythmBlock({ ...insights, pageAt, day, onRetry: retry });
+    const aside = E(
+      'div',
+      { class: 'ds-stack' },
+      rhythm,
+      areasBlock({ ...insights, pageAt, onRetry: retry }),
+      cartera,
+    );
     const sourcesRow = E(
       'div',
       { class: 'dash-sources-row' },
-      carteraBlock({ ...finance, pageAt, day, onRetry: retry }),
       careerBlock({ ...career, pageAt, realm, onRetry: retry }),
     );
     if (dashboard && contextKnown) {
@@ -182,6 +193,7 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
         insightsAt: readAt,
         pulse,
         projectsBlock: projects,
+        asideBlock: aside,
         sourcesRow,
       });
       const focal = content.querySelector('.workspace-now [data-workspace-record]'),
@@ -226,6 +238,7 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
           ),
           pulse,
           projects,
+          aside,
           sourcesRow,
         ),
       );

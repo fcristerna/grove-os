@@ -9,7 +9,8 @@ import {
   dateLabel,
   recordHref,
 } from './workspace-domain.mjs';
-import { dayColumns, attachTooltip, tableView, liftTables } from './charts.mjs';
+import { attachTooltip, tableView, liftTables } from './charts.mjs';
+import { dayStack } from './week-charts.mjs';
 const compact = (...nodes) => nodes.filter((n) => n !== null && n !== undefined && n !== false);
 export function workspaceTaskSummary({
   value,
@@ -108,6 +109,7 @@ export function mountWorkspaceHome({
   insightsAt = null,
   pulse = null,
   projectsBlock = null,
+  asideBlock = null,
   sourcesRow = null,
 }) {
   validateDashboard(value);
@@ -250,6 +252,12 @@ export function mountWorkspaceHome({
         { class: 'dash-legend dash-week-legend' },
         E('li', {}, E('i', { class: 'dash-key', 'data-series': 'planned' }), 'Planeado'),
         E('li', {}, E('i', { class: 'dash-key', 'data-series': 'due' }), 'Vence'),
+        E(
+          'li',
+          { class: 'ds-legend-note' },
+          E('i', { class: 'ds-key-split', 'aria-hidden': 'true' }),
+          'Lleno: terminado · claro: pendiente',
+        ),
       ),
     );
   if (weekValue) {
@@ -303,7 +311,7 @@ export function mountWorkspaceHome({
           String(Number(date.slice(-2))),
         ),
         info
-          ? dayColumns(info.planned, info.due, peak)
+          ? dayStack(info, peak)
           : E(
               'span',
               { class: 'home-week-marks', 'aria-hidden': 'true' },
@@ -512,7 +520,13 @@ export function mountWorkspaceHome({
     header,
     pulse,
     E('div', { class: 'workspace-home-grid' }, main),
-    E('div', { class: 'home-planning' }, week, projectsBlock ?? projects),
+    E(
+      'div',
+      { class: 'home-planning' },
+      ...(asideBlock
+        ? [E('div', { class: 'ds-stack' }, week, projectsBlock ?? projects), asideBlock]
+        : [week, projectsBlock ?? projects]),
+    ),
     sourcesRow,
   );
   mount.replaceChildren(root);

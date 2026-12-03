@@ -37,7 +37,7 @@
 }
 .workspace-home .workspace-date {
   font: 450 1.1rem/1.5 var(--brand);
-  color: #726064;
+  color: var(--n-500);
   letter-spacing: -0.01em;
 }
 .ui-editor {
@@ -110,7 +110,7 @@
   padding: 1rem 0.15rem;
 }
 .ui-record-list > li:hover {
-  background: #f9f9fb;
+  background: var(--n-25);
 }
 .ui-row-main {
   min-width: 0;
@@ -271,7 +271,7 @@
 }
 .workspace-empty {
   border-style: solid;
-  background: #fff;
+  background: var(--n-0);
   max-width: 47rem;
   padding: 1.4rem 1.5rem;
 }

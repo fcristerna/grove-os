@@ -1300,6 +1300,9 @@ def page(db, action, search=False):
 INSIGHT_ZONE = "America/Mazatlan"
 INSIGHT_WEEKS = 8
 INSIGHT_PROJECTS = 6
+# Twelve local weeks of completions by day (Monday first), for the consistency grid.
+INSIGHT_DAY_WEEKS = 12
+INSIGHT_AREAS = ("personal", "studies", "studio")
 
 
 def insights(db, action):
@@ -1370,8 +1373,10 @@ def insights(db, action):
     }
     first = start - timedelta(weeks=INSIGHT_WEEKS - 1)
     buckets = {(first + timedelta(weeks=i)).isoformat(): 0 for i in range(INSIGHT_WEEKS)}
-    # A UTC day of margin on each side; the local week decides the bucket.
-    lower = (first - timedelta(days=1)).isoformat()
+    first_day = start - timedelta(weeks=INSIGHT_DAY_WEEKS - 1)
+    by_day = {(first_day + timedelta(days=i)).isoformat(): 0 for i in range(INSIGHT_DAY_WEEKS * 7)}
+    # A UTC day of margin on each side; the local week (or day) decides the bucket.
+    lower = (min(first, first_day) - timedelta(days=1)).isoformat()
     for (stamp,) in db.execute(
         "SELECT json_extract(payload,'$.completedAt') FROM objects WHERE entity='task' AND status='completed' AND json_extract(payload,'$.completedAt') >= ?",
         (lower,),
@@ -1380,6 +1385,16 @@ def insights(db, action):
         key = (local - timedelta(days=local.weekday())).isoformat()
         if key in buckets:
             buckets[key] += 1
+        if local.isoformat() in by_day:
+            by_day[local.isoformat()] += 1
+    open_by_area = {area: 0 for area in INSIGHT_AREAS}
+    for area, total in db.execute(
+        "SELECT json_extract(payload,'$.area'),count(*) FROM objects WHERE "
+        + open_where
+        + " GROUP BY 1"
+    ):
+        if area in open_by_area:
+            open_by_area[area] = total
     projects = []
     rows = db.execute(
         "SELECT p.id,p.title,json_extract(p.payload,'$.area'),count(t.id),coalesce(sum(t.status='completed'),0),"
@@ -1412,6 +1427,8 @@ def insights(db, action):
         "week": {"start": days[0], "days": [week[d] for d in days]},
         "tasks": tasks,
         "completedByWeek": [{"weekStart": k, "count": v} for k, v in buckets.items()],
+        "completedByDay": [{"date": k, "count": v} for k, v in by_day.items()],
+        "openByArea": open_by_area,
         "projects": {"total": active, "items": projects},
     }
 

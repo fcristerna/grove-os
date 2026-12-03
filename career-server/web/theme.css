@@ -1,0 +1,1276 @@
+/* Elevar el diseño. Loaded last; reads only tokens.css.
+   Direction "Hoja" (picked on 2 Dec 2026 from three options): a white sheet without
+   boxes, structure from type, space and fine lines; one accent (vino #6f0303, the
+   same as the landing) for what needs attention; what is done is drawn in ink.
+   :root:root keeps this layer above the older ones without !important. */
+/* ---------- Direction parameters ---------- */
+:root:root {
+  --ds-page: var(--canvas);
+  --ds-side: var(--n-25);
+  --ds-side-line: var(--line);
+  --ds-header: var(--canvas);
+  --ds-mod-bg: transparent;
+  --ds-mod-line: transparent;
+  --ds-mod-radius: 0;
+  --ds-mod-pad: 0;
+  --ds-nav-current: var(--n-100);
+  --ds-gap: var(--s-10);
+}
+/* ---------- Shared: page, shell, type ---------- */
+:root:root body {
+  background: var(--ds-page);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  letter-spacing: var(--track-body);
+}
+:root:root .app-body,
+:root:root main.frame {
+  background: var(--ds-page);
+}
+:root:root .surface-header {
+  background: var(--ds-header);
+  border-bottom: 1px solid var(--line);
+}
+:root:root .side-panel {
+  background: var(--ds-side);
+  border-right: 1px solid var(--ds-side-line);
+}
+:root:root .brand-link {
+  background: var(--ds-side);
+  border-right-color: var(--ds-side-line);
+}
+:root:root .navigation-label {
+  padding: 0 0.75rem var(--s-2);
+  font: var(--w-medium) var(--t-caption)/var(--l-caption) var(--font-text);
+  letter-spacing: var(--track-caption);
+  color: var(--ink-3);
+}
+:root:root .side-panel .area-navigation a {
+  min-height: 40px;
+  padding: 0 0.75rem;
+  border-radius: var(--r-control);
+  gap: 0.7rem;
+  font: var(--w-medium) 14px/20px var(--font-text);
+  letter-spacing: -0.01em;
+  color: var(--ink-2);
+}
+:root:root .side-panel .area-navigation a .ui-section-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--ink-3);
+}
+:root:root .side-panel .area-navigation a:hover {
+  background: var(--n-100);
+  color: var(--ink);
+}
+:root:root .side-panel .area-navigation a[aria-current='page'] {
+  color: var(--ink);
+  font-weight: var(--w-semibold);
+  background: var(--ds-nav-current);
+}
+:root:root .side-panel .area-navigation a[aria-current='page'] .ui-section-icon {
+  color: var(--accent);
+}
+:root:root .ui-navigation-halo {
+  background: var(--ds-nav-current);
+  border-radius: var(--r-control);
+}
+:root:root .ui-navigation-halo::before {
+  top: 11px;
+  bottom: 11px;
+  width: 2px;
+  background: var(--accent);
+}
+:root:root .side-panel .navigation-studio {
+  border-top-color: var(--line);
+}
+:root:root .profile-button:hover,
+:root:root .profile-button[aria-expanded='true'] {
+  background: var(--n-100);
+}
+:root:root .profile-name strong {
+  font-weight: var(--w-semibold);
+  color: var(--ink);
+}
+:root:root #profile-context {
+  color: var(--ink-3);
+}
+/* Header action: quiet outline; the page owns the primary action. */
+:root:root .shell-capture.ui-capture {
+  min-height: 36px;
+  padding: 0 0.8rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--w-medium) 14px/20px var(--font-text);
+}
+:root:root .shell-capture.ui-capture .ui-icon {
+  color: var(--accent);
+}
+:root:root .shell-capture.ui-capture:hover {
+  background: var(--n-50);
+  border-color: var(--n-400);
+  color: var(--ink);
+}
+/* Buttons. */
+:root:root
+  :is(button.primary, a.primary, .workspace :is(button, a).primary, .ops :is(button, a).primary) {
+  min-height: 40px;
+  padding: 0 var(--s-4);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-control);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: var(--w-semibold) 14px/20px var(--font-text);
+  letter-spacing: -0.005em;
+  box-shadow: none;
+}
+:root:root :is(button.primary, a.primary):hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+:root:root :is(button.secondary, a.secondary, .workspace .secondary, .ops .secondary) {
+  min-height: 40px;
+  padding: 0 var(--s-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--w-medium) 14px/20px var(--font-text);
+  box-shadow: none;
+}
+:root:root :is(button.secondary, a.secondary):hover {
+  background: var(--n-50);
+  border-color: var(--n-400);
+}
+:root:root :focus-visible {
+  outline-color: var(--focus);
+}
+/* ---------- Inicio, shared ---------- */
+:root:root .home-desk {
+  color: var(--ink);
+}
+:root:root .home-desk .workspace-home-heading {
+  align-items: flex-end;
+  margin-bottom: var(--s-8);
+}
+:root:root .home-desk .home-dateline {
+  gap: var(--s-1) var(--s-4);
+}
+:root:root .home-desk .workspace-home-heading h1 {
+  font: var(--w-semibold) var(--t-display)/var(--l-display) var(--font-display);
+  letter-spacing: var(--track-display);
+  color: var(--ink);
+}
+:root:root .home-desk .workspace-date {
+  font: var(--w-regular) var(--t-callout)/var(--l-callout) var(--font-text);
+  color: var(--ink-2);
+}
+:root:root .home-desk .workspace-date::first-letter {
+  text-transform: uppercase;
+}
+:root:root .home-desk .workspace-search-launch {
+  min-height: 36px;
+  min-width: 13rem;
+  padding: 0 0.4rem 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--n-50);
+  color: var(--ink-2);
+  font: var(--w-regular) 14px/20px var(--font-text);
+}
+:root:root .home-desk .workspace-search-launch:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+:root:root .home-desk .workspace-search-launch kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font: var(--w-medium) 12px/16px var(--font-text);
+  box-shadow: none;
+}
+:root:root .home-desk .workspace-refresh {
+  min-height: 36px;
+  padding: 0 var(--s-1);
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: var(--w-medium) 14px/20px var(--font-text);
+}
+:root:root .home-desk .workspace-refresh:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  background: none;
+}
+/* Section heads: one face, one size, link at the right. */
+:root:root
+  :is(
+    .dash-block-head h2,
+    .home-desk .workspace-overdue h2,
+    .home-desk :is(.home-week, .workspace-project-focus) .workspace-section-head h2
+  ) {
+  font: var(--w-semibold) var(--t-title-3)/var(--l-title-3) var(--font-display);
+  letter-spacing: var(--track-title);
+  color: var(--ink);
+}
+:root:root :is(.dash-block-head, .home-desk .workspace-section-head) a {
+  font: var(--w-medium) 14px/20px var(--font-text);
+  color: var(--accent);
+  text-decoration: none;
+}
+:root:root :is(.dash-block-head, .home-desk .workspace-section-head) a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+:root:root .ui-table-toggle {
+  font: var(--w-medium) 13px/18px var(--font-text);
+  color: var(--ink-2);
+}
+:root:root .ui-table-toggle[aria-expanded='true'] {
+  color: var(--accent);
+}
+:root:root .home-desk .home-week-heading p {
+  font-size: var(--t-footnote);
+  color: var(--ink-2);
+}
+:root:root .workspace-meta,
+:root:root .home-desk .workspace-muted {
+  color: var(--ink-2);
+}
+/* Modules: what a direction draws around each block. */
+:root:root
+  .home-desk
+  :where(
+    .workspace-now,
+    .dash-side,
+    .home-planning > section,
+    .ds-stack > section,
+    .dash-sources-row > section
+  ) {
+  background: var(--ds-mod-bg);
+  border: 1px solid var(--ds-mod-line);
+  border-radius: var(--ds-mod-radius);
+  padding: var(--ds-mod-pad);
+  box-shadow: none;
+}
+:root:root .home-desk .workspace-home-main.ui-with-today,
+:root:root .home-planning,
+:root:root .dash-sources-row {
+  gap: var(--ds-gap);
+}
+:root:root .home-planning,
+:root:root .dash-sources-row {
+  margin-top: var(--ds-gap);
+}
+:root:root .home-desk .dash-block {
+  margin-top: 0;
+}
+/* Lists in Inicio. */
+:root:root .home-desk :is(.workspace-home-rows, .workspace-context-list) li {
+  padding: var(--s-3) 0;
+  border-top: 1px solid var(--line);
+  gap: 2px;
+}
+:root:root .home-desk :is(.workspace-home-rows, .workspace-context-list) li > a {
+  font: var(--w-medium) 15px/22px var(--font-text);
+  color: var(--ink);
+  text-decoration: none;
+}
+:root:root .home-desk :is(.workspace-home-rows, .workspace-context-list) li > a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+:root:root .home-desk :is(.workspace-home-rows, .workspace-context-list) .workspace-meta {
+  font: var(--w-regular) 13px/18px var(--font-text);
+  color: var(--ink-2);
+}
+:root:root .home-desk .workspace-overdue .workspace-context-list li {
+  padding: var(--s-3) 0;
+  border-top: 1px solid var(--line);
+}
+:root:root .home-desk .workspace-overdue .workspace-context-list a {
+  font-size: 15px;
+  font-weight: var(--w-medium);
+}
+/* Continuar. */
+:root:root .home-desk .workspace-now {
+  --focus-rule: var(--line);
+  background-image: none;
+}
+:root:root .home-desk .workspace-now .workspace-section-head {
+  margin-bottom: var(--s-4);
+}
+:root:root .home-desk .workspace-now .workspace-section-head h2 {
+  font: var(--w-semibold) 13px/18px var(--font-text);
+  letter-spacing: 0;
+  color: var(--accent);
+}
+:root:root .home-desk .workspace-now .workspace-section-head h2::before {
+  content: none;
+}
+:root:root .home-desk .workspace-now .workspace-focal-title {
+  font: var(--w-semibold) var(--t-title-1)/var(--l-title-1) var(--font-display);
+  letter-spacing: var(--track-display);
+  color: var(--ink);
+  text-decoration: none;
+}
+:root:root .home-desk .workspace-now .workspace-focal-title:hover {
+  color: var(--accent);
+}
+:root:root .home-desk .workspace-now .workspace-focal-description {
+  font: var(--w-regular) var(--t-callout)/var(--l-callout) var(--font-text);
+  color: var(--ink-2);
+  margin-top: var(--s-2);
+}
+:root:root .home-desk .workspace-now .workspace-tags > span,
+:root:root .home-desk .workspace-now .workspace-tags > span:first-child {
+  font: var(--w-medium) 13px/18px var(--font-text);
+  color: var(--ink-2);
+}
+:root:root .home-desk .workspace-now .workspace-tags > span[data-strong] {
+  color: var(--accent);
+}
+:root:root .home-desk .workspace-now .ui-open-record {
+  min-height: 40px;
+  padding: 0 var(--s-4);
+  border-radius: var(--r-control);
+  border-color: var(--accent);
+  background: var(--accent);
+  font: var(--w-semibold) 14px/40px var(--font-text);
+  text-decoration: none;
+}
+:root:root .home-desk .workspace-now .ui-open-record:hover {
+  background: var(--accent-hover);
+  text-decoration: none;
+}
+:root:root .home-desk .workspace-now > [data-workspace-record]::after {
+  border-top-color: var(--line);
+}
+/* Indicators. */
+:root:root .dash-block--pulse {
+  margin: 0 0 var(--ds-gap);
+}
+:root:root .dash-stat {
+  color: var(--ink);
+}
+:root:root .dash-stat-label {
+  font: var(--w-medium) 13px/18px var(--font-text);
+  color: var(--ink-2);
+}
+:root:root .dash-stat-value {
+  font: var(--w-semibold) 40px/44px var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+:root:root .dash-stat[data-flag='true'] .dash-stat-value {
+  color: var(--accent);
+}
+:root:root .dash-stat[data-zero='true'] .dash-stat-value {
+  color: var(--ink-3);
+  font-weight: var(--w-medium);
+}
+:root:root .dash-stat-note {
+  display: block;
+  font: var(--w-regular) 13px/18px var(--font-text);
+  color: var(--ink-2);
+}
+:root:root .dash-stat-note::before {
+  margin-right: 4px;
+}
+:root:root .dash-stat[data-trend='up'] .dash-stat-note::before {
+  content: '↑';
+  color: var(--success);
+  font-weight: var(--w-semibold);
+}
+:root:root .dash-stat[data-trend='down'] .dash-stat-note::before {
+  content: '↓';
+  color: var(--critical);
+  font-weight: var(--w-semibold);
+}
+:root:root .dash-spark-line {
+  stroke: var(--n-400);
+  stroke-width: 1.5;
+}
+:root:root .dash-spark-dot {
+  fill: var(--accent);
+}
+:root:root .dash-spark-ring {
+  fill: var(--ds-mod-bg, var(--surface));
+}
+:root:root .dash-flag {
+  color: var(--accent);
+  font-weight: var(--w-semibold);
+  font-size: 12px;
+}
+:root:root .dash-flag::before {
+  background: var(--accent);
+}
+/* Week. */
+:root:root .dash-legend {
+  font: var(--w-regular) 13px/18px var(--font-text);
+  color: var(--ink-2);
+}
+:root:root .dash-key {
+  border-radius: 3px;
+}
+:root:root .home-week-strip {
+  background: var(--n-50);
+  border-radius: var(--r-surface);
+  padding: var(--s-1);
+  gap: 2px;
+}
+:root:root .home-desk .home-week-strip button {
+  border-radius: 9px;
+  color: var(--ink-2);
+}
+:root:root .home-desk .home-week-strip button:hover {
+  background: var(--n-100);
+}
+:root:root .home-desk .home-week-strip button[aria-selected='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: transparent;
+  box-shadow:
+    0 1px 2px rgb(24 25 29 / 0.08),
+    0 0 0 1px var(--line);
+}
+:root:root .home-desk .home-week-strip button[aria-selected='true'] .home-week-weekday,
+:root:root .home-desk .home-week-strip [aria-current='date'] .home-week-weekday {
+  color: var(--accent);
+  font-weight: var(--w-semibold);
+}
+:root:root .home-week-weekday {
+  font: var(--w-medium) 12px/16px var(--font-text);
+}
+:root:root .home-week-number {
+  font: var(--w-semibold) 20px/24px var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+:root:root .dash-baseline {
+  stroke: var(--data-base);
+}
+:root:root .home-day-heading h3 {
+  font: var(--w-semibold) 15px/22px var(--font-text);
+}
+:root:root .dash-day-counts {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+:root:root .home-day-panel {
+  border-bottom-color: var(--line);
+}
+/* Meters, bars, money. */
+:root:root .dash-meter {
+  height: 6px;
+  background: var(--data-track);
+}
+:root:root .dash-meter-fill {
+  background: var(--accent);
+}
+:root:root .dash-meter-list li {
+  border-top-color: var(--line);
+  padding: var(--s-3) 0;
+}
+:root:root .dash-meter-name a {
+  font: var(--w-medium) 15px/22px var(--font-text);
+  color: var(--ink);
+  text-decoration: none;
+}
+:root:root .dash-meter-name a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+:root:root .dash-meter-figure strong {
+  font: var(--w-semibold) 14px/20px var(--font-text);
+}
+:root:root .dash-next-amount {
+  font: var(--w-semibold) 32px/38px var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+:root:root .dash-next-meta,
+:root:root .dash-summary,
+:root:root .dash-note {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+:root:root .dash-summary strong {
+  font: var(--w-semibold) 32px/38px var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+:root:root .dash-month-head strong {
+  font: var(--w-semibold) 15px/22px var(--font-text);
+}
+:root:root .dash-key[data-series='track'] {
+  background: var(--data-track);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+:root:root .dash-key[data-series='paid'] {
+  background: var(--accent);
+}
+:root:root .dash-bars li {
+  font: var(--w-regular) 14px/20px var(--font-text);
+}
+:root:root .dash-bar-track {
+  border-left-color: var(--data-base);
+}
+:root:root .dash-bar {
+  height: 10px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+}
+:root:root .dash-bar[data-muted='true'] {
+  background: var(--n-300);
+}
+:root:root .dash-bar-value {
+  font-weight: var(--w-semibold);
+}
+:root:root .dash-bar-label a {
+  color: var(--ink);
+  text-decoration: none;
+}
+:root:root .dash-bar-label a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+:root:root .dash-empty strong::before {
+  border-color: var(--n-400);
+}
+:root:root .dash-failed {
+  background: var(--critical-wash);
+  border-color: var(--critical-line);
+}
+:root:root .dash-failed strong {
+  color: var(--critical);
+}
+:root:root .dash-failed strong::before {
+  background: var(--critical);
+}
+:root:root .dash-table th,
+:root:root .dash-table td {
+  border-bottom-color: var(--line);
+}
+:root:root .dash-tooltip {
+  background: var(--n-900);
+  box-shadow: var(--e-tooltip);
+  border-radius: var(--r-control);
+}
+:root:root .ui-home-stamp {
+  border-top-color: var(--line);
+  font: var(--w-regular) 12px/16px var(--font-text);
+  color: var(--ink-3);
+}
+:root:root .ui-home-stamp a {
+  color: var(--accent);
+}
+:root:root .dash-bar {
+  background: var(--data-ink);
+}
+:root:root .dash-key[data-series='paid'] {
+  background: var(--data-ink);
+}
+/* ---------- Charts ---------- */
+/* Week: two stacked columns per day; solid is done, light is still open. */
+:root:root .home-desk .home-week-strip button {
+  min-height: 150px;
+}
+:root:root .ds-day-stack {
+  display: block;
+  width: min(46px, 100%);
+  height: auto;
+  margin-top: var(--s-2);
+  overflow: visible;
+}
+:root:root .ds-baseline {
+  stroke: var(--data-base);
+  stroke-width: 1;
+}
+:root:root .ds-mark-planned {
+  fill: var(--data-planned);
+}
+:root:root .ds-mark-planned-open {
+  fill: var(--data-planned-light);
+}
+:root:root .ds-mark-due {
+  fill: var(--data-due);
+}
+:root:root .ds-mark-due-open {
+  fill: var(--data-due-light);
+}
+:root:root .ds-legend-note {
+  color: var(--ink-3);
+}
+:root:root .ds-key-split {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: linear-gradient(to top, var(--n-700) 50%, var(--n-300) 50%);
+}
+/* Eight weeks of completions inside the indicator. */
+:root:root .ds-week-columns {
+  display: block;
+  overflow: visible;
+}
+:root:root .dash-stat .ds-week-columns {
+  position: absolute;
+  right: 0;
+  top: 6px;
+}
+:root:root .ds-mark-current {
+  fill: var(--data-ink);
+}
+:root:root .ds-mark-history {
+  fill: var(--data-history);
+}
+:root:root .ds-mark-zero {
+  fill: var(--n-200);
+}
+/* Parts of a whole: done in ink, late in the accent, the rest as track. 2px surface gaps. */
+:root:root .ds-parts {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  background: var(--data-track);
+}
+:root:root .ds-parts[data-empty='true'] {
+  background: var(--data-track);
+}
+:root:root .ds-part {
+  flex: 1 1 0;
+  min-width: 3px;
+}
+:root:root .ds-part[data-part='done'],
+:root:root .ds-part[data-part='paid'] {
+  background: var(--data-ink);
+}
+:root:root .ds-part[data-part='late'] {
+  background: var(--accent);
+}
+:root:root .ds-part[data-part='open'] {
+  background: var(--data-track);
+}
+:root:root .dash-meter-list li .ds-parts {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+:root:root .ds-key {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+:root:root .ds-key[data-part='done'] {
+  background: var(--data-ink);
+}
+:root:root .ds-key[data-part='late'] {
+  background: var(--accent);
+}
+:root:root .ds-key[data-part='open'] {
+  background: var(--data-track);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+:root:root .ds-parts-legend {
+  margin: var(--s-3) 0 var(--s-1);
+}
+/* Consistency: twelve weeks by day. */
+:root:root .ds-rhythm-summary {
+  margin: var(--s-3) 0 var(--s-4);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-2);
+}
+:root:root .ds-rhythm-summary strong {
+  font: var(--w-semibold) 32px/38px var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin-right: 2px;
+}
+:root:root .ds-grid-frame svg {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+}
+:root:root .ds-axis {
+  font: var(--w-medium) 9px var(--font-text);
+  fill: var(--ink-3);
+}
+:root:root .ds-cell,
+:root:root .ds-cell-key {
+  fill: var(--heat-0);
+  background: var(--heat-0);
+}
+:root:root :is(.ds-cell, .ds-cell-key)[data-level='1'] {
+  fill: var(--heat-1);
+  background: var(--heat-1);
+}
+:root:root :is(.ds-cell, .ds-cell-key)[data-level='2'] {
+  fill: var(--heat-2);
+  background: var(--heat-2);
+}
+:root:root :is(.ds-cell, .ds-cell-key)[data-level='3'] {
+  fill: var(--heat-3);
+  background: var(--heat-3);
+}
+:root:root :is(.ds-cell, .ds-cell-key)[data-level='4'] {
+  fill: var(--heat-4);
+  background: var(--heat-4);
+}
+:root:root .ds-cell[data-today='true'] {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+:root:root .ds-cell-future {
+  fill: none;
+  stroke: var(--n-200);
+  stroke-width: 1;
+}
+:root:root .ds-grid-scale {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: var(--s-3);
+  font: var(--w-regular) 12px/16px var(--font-text);
+  color: var(--ink-3);
+}
+:root:root .ds-grid-scale span:first-child {
+  margin-right: 2px;
+}
+:root:root .ds-grid-scale span:last-child {
+  margin-left: 2px;
+}
+:root:root .ds-cell-key {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+}
+/* Rows of blocks. */
+:root:root .ds-stack {
+  display: grid;
+  gap: var(--ds-stack-gap, var(--s-12));
+  align-content: start;
+  min-width: 0;
+}
+:root:root .ds-stack .dash-block,
+:root:root .ds-stack > section {
+  margin-top: 0;
+}
+:root:root .home-planning {
+  grid-template-columns: minmax(0, 1.4fr) minmax(17rem, 0.8fr);
+}
+@keyframes ds-rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes ds-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:root .ds-mark {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: ds-rise 480ms var(--m-ease) both;
+  }
+  :root:root .ds-parts {
+    transform-origin: 0 50%;
+    animation: ds-grow 520ms var(--m-ease) both;
+  }
+}
+/* ---------- A · Hoja ---------- */
+/* Numbers set like a timetable: big figures, no boxes, no rules between them. */
+:root:root .dash-pulse-grid {
+  border: 0;
+  gap: var(--s-6);
+}
+:root:root .dash-stat,
+:root:root .dash-stat + .dash-stat {
+  padding: 0;
+  border: 0;
+}
+:root:root .dash-stat {
+  grid-template-areas: 'value' 'label' 'note';
+  gap: var(--s-1);
+}
+:root:root .dash-stat > .dash-stat-value {
+  grid-area: value;
+  font-size: 56px;
+  line-height: 56px;
+  font-weight: var(--w-medium);
+  letter-spacing: -0.045em;
+}
+:root:root .dash-stat > .dash-stat-label {
+  grid-area: label;
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: var(--w-medium);
+}
+:root:root .dash-stat > .dash-stat-note {
+  grid-area: note;
+}
+/* The table control of the strip sits under it, at the right, instead of floating above. */
+:root:root .dash-block--pulse {
+  position: relative;
+}
+:root:root .dash-block--pulse > .dash-block-head {
+  position: absolute;
+  right: 0;
+  bottom: var(--s-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+:root:root .dash-stat .dash-spark {
+  top: 14px;
+  right: 0;
+}
+:root:root .dash-block--pulse {
+  padding-bottom: var(--s-8);
+  border-bottom: 1px solid var(--line);
+}
+/* Headings sit on a hairline that spans their column, like a sheet with sections. */
+:root:root
+  :where(
+    .dash-block-head,
+    .home-desk .workspace-overdue .workspace-section-head,
+    .home-desk .home-week-heading
+  ) {
+  padding-bottom: var(--s-3);
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--n-800);
+}
+:root:root .home-desk .workspace-overdue .workspace-section-head {
+  margin-bottom: 0;
+}
+:root:root .home-desk .workspace-overdue .workspace-context-list li:first-child,
+:root:root .dash-meter-list li:first-child {
+  border-top: 0;
+}
+:root:root .dash-legend.dash-week-legend {
+  margin-top: var(--s-3);
+}
+:root:root .dash-block > :is(.dash-meter-list, .dash-next, .dash-summary) {
+  margin-top: var(--s-3);
+}
+:root:root .home-desk .workspace-now {
+  padding: 0 0 0 var(--s-6);
+  border-left: 3px solid var(--accent);
+  border-radius: 0;
+}
+:root:root .home-desk .workspace-now .workspace-focal-title {
+  font-size: 36px;
+  line-height: 42px;
+}
+:root:root .home-week-strip {
+  background: none;
+  padding: 0;
+}
+:root:root .home-desk .home-week-strip button[aria-selected='true'] {
+  background: var(--n-50);
+  box-shadow: none;
+}
+:root:root .home-desk .home-week-strip button[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  bottom: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+:root:root .home-desk .home-week-strip button {
+  position: relative;
+}
+/* ---------- B · Resumen ---------- */
+/* Every block is one white module on the gray page; a colored dot names its source. */
+/* ---------- C · Panel ---------- */
+/* One strip carries the four indicators; modules are bordered; figures are exact. */
+/* ---------- Narrow screens ---------- */
+@media (max-width: 920px) {
+  :root:root .home-planning {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 1100px) {
+  :root:root .dash-stat:nth-child(n + 3) {
+    border-top: 0;
+    padding-top: var(--s-4);
+  }
+}
+@media (max-width: 700px) {
+  :root:root .home-desk .workspace-home-heading {
+    margin-bottom: var(--s-6);
+  }
+  :root:root .home-desk .workspace-search-launch {
+    min-width: 0;
+  }
+  :root:root .dash-stat-value {
+    font-size: 32px;
+    line-height: 36px;
+  }
+  :root:root .dash-stat-value {
+    font-size: 44px;
+    line-height: 46px;
+  }
+  :root:root .dash-pulse-grid {
+    gap: var(--s-5) var(--s-4);
+  }
+  :root:root .home-desk .workspace-now {
+    padding-left: var(--s-4);
+  }
+  :root:root .home-desk .workspace-now .workspace-focal-title,
+  :root:root .home-desk .workspace-now .workspace-focal-title {
+    font-size: 26px;
+    line-height: 32px;
+  }
+  :root:root .home-desk .dash-side {
+    margin-top: var(--ds-gap);
+  }
+  :root:root .dash-stat :is(.dash-spark, .ds-week-columns) {
+    position: static;
+    margin-top: var(--s-2);
+  }
+}
+@media (forced-colors: active) {
+  :root:root
+    .home-desk
+    :is(
+      .workspace-now,
+      .dash-side,
+      .home-planning > section,
+      .ds-stack > section,
+      .dash-sources-row > section
+    ),
+  :root:root .dash-stat {
+    border: 1px solid CanvasText;
+  }
+  :root:root .home-desk .workspace-now {
+    border-left: 3px solid Highlight;
+  }
+  :root:root .dash-meter-fill,
+  :root:root .dash-bar {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}
+
+/* ---------- Type system across the eight sections ---------- */
+:root:root body {
+  font-synthesis: none;
+  font-stretch: var(--stretch-text);
+}
+:root:root :is(h1, h2, .ops-empty h2, .workspace-empty h2) {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-title);
+  font-weight: var(--w-medium);
+  letter-spacing: var(--track-title);
+  color: var(--ink);
+}
+:root:root h3 {
+  font-family: var(--font-text);
+  font-stretch: var(--stretch-text);
+  font-weight: var(--w-semibold);
+  letter-spacing: 0;
+}
+:root:root :is(strong, b) {
+  font-weight: var(--w-semibold);
+}
+/* The wordmark keeps its own face. */
+:root:root .wordmark,
+:root:root .brand-link .wordmark {
+  font-family: var(--font-brand);
+  font-stretch: normal;
+}
+/* Main title of each view, at one scale. */
+html:root:root .app-body #main-title {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-title);
+  font-weight: var(--w-medium);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+html:root:root .app-body :is(.workspace-heading, .ops-heading) #main-title {
+  font-size: clamp(28px, 3vw, 36px);
+}
+:root:root :is(.workspace-heading h1, .ops-heading h1, #main-title) {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-title);
+  font-weight: var(--w-medium);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+:root:root :is(.workspace-heading, .ops-heading) h1 {
+  font-size: clamp(28px, 3vw, 36px);
+}
+/* Figures: wide, as the sheet sets large numbers. */
+:root:root
+  :is(
+    .dash-stat-value,
+    .dash-next-amount,
+    .dash-summary strong,
+    .ds-rhythm-summary strong,
+    .home-week-number,
+    .ops-money-totals strong
+  ) {
+  font-stretch: var(--stretch-title);
+}
+:root:root
+  :is(
+    .home-desk .workspace-home-heading h1,
+    .dash-block-head h2,
+    .home-desk .workspace-overdue h2,
+    .home-desk :is(.home-week, .workspace-project-focus) .workspace-section-head h2,
+    .home-desk .workspace-now .workspace-focal-title
+  ) {
+  font-stretch: var(--stretch-title);
+  font-weight: var(--w-medium);
+}
+:root:root .workspace-focal-title {
+  font-stretch: var(--stretch-title);
+}
+
+/* Buttons: the landing's pill. Fields 8, surfaces 12. */
+:root:root
+  :is(
+    button.primary,
+    a.primary,
+    button.secondary,
+    a.secondary,
+    .workspace :is(button, a).primary,
+    .ops :is(button, a).primary,
+    .workspace .secondary,
+    .ops .secondary,
+    .ui-open-record,
+    .shell-capture.ui-capture,
+    .home-desk .workspace-now .ui-open-record
+  ) {
+  border-radius: var(--r-pill);
+}
+:root:root
+  :is(button.primary, a.primary, .workspace :is(button, a).primary, .ops :is(button, a).primary) {
+  min-height: 44px;
+  padding: 0 20px;
+}
+:root:root :is(button.secondary, a.secondary, .workspace .secondary, .ops .secondary) {
+  min-height: 44px;
+  padding: 0 20px;
+}
+
+/* Zalando draws its tabular figures with a slashed zero and a wide space, so every figure
+   uses the proportional set: cleaner amounts and dates, at the cost of exact columns. */
+:root:root
+  :is(
+    .task-dates,
+    .dash-source time,
+    .study-dates time,
+    .study-date-stamp,
+    .ui-home-stamp time,
+    .private-career-row-meta time,
+    .dash-next-amount,
+    .ops-money-totals strong,
+    .wallet-money,
+    .ops-record-amount strong,
+    .dash-month-head strong,
+    .dash-legend strong,
+    .dash-meter-figure strong,
+    .dash-table,
+    .dash-table td,
+    .home-week-number,
+    .dash-stat-value,
+    .dash-bar-value,
+    .dash-summary strong,
+    .ds-rhythm-summary strong,
+    .dash-tooltip-row strong,
+    .study-days,
+    .ops-money-totals-compact strong,
+    .count,
+    .event-seq
+  ) {
+  font-variant-numeric: proportional-nums;
+}
+
+/* Fields: one treatment. The edge is 3.4:1, so a field is seen without its label. */
+:root:root
+  :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea) {
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-input);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--w-regular) 16px/24px var(--font-text);
+}
+:root:root :is(input, select, textarea)::placeholder {
+  color: var(--ink-3);
+}
+:root:root :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+  border-color: var(--focus);
+}
+:root:root :is(label, .workspace-field > span, .ops-field) {
+  font-weight: var(--w-medium);
+}
+:root:root :is(.ops-field, .workspace-field) small {
+  font-size: 13.5px;
+  color: var(--ink-2);
+  font-weight: var(--w-regular);
+}
+
+/* Lists: title first, one quiet line under it. */
+:root:root :is(.workspace-rows, .ops-records, .ops-payment-rows, .ops-day-item) a.ops-record-title,
+:root:root .ops-record-title,
+:root:root .ops-item-title {
+  font: var(--w-medium) 16px/24px var(--font-text);
+  color: var(--ink);
+}
+:root:root :is(.workspace-rows, .task-register) > li {
+  border-bottom-color: var(--line);
+}
+:root:root :is(.workspace-meta, .ops-meta, .ops-muted, .workspace-muted) {
+  color: var(--ink-2);
+}
+
+/* ---------- Charts inside the sections ---------- */
+:root:root .ds-section-chart {
+  margin: 0 0 var(--s-8);
+  min-width: 0;
+}
+:root:root .ds-section-chart .dash-block {
+  margin-top: 0;
+}
+:root:root .ds-section-chart[data-chart='organizar'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-10);
+  padding: var(--s-5) 0 var(--s-6);
+  border-bottom: 1px solid var(--line);
+}
+:root:root .ds-section-chart[data-chart='career'],
+:root:root .ds-section-chart[data-chart='cartera'] {
+  max-width: 40rem;
+}
+:root:root .ds-section-chart .dash-block-head {
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin-bottom: var(--s-2);
+}
+:root:root .ds-section-chart .dash-block-head h2 {
+  font-size: var(--t-title-3);
+  line-height: var(--l-title-3);
+}
+:root:root .ds-weekly-frame {
+  margin-top: var(--s-4);
+}
+:root:root .ds-weekly-frame svg {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  display: block;
+}
+:root:root .ds-load-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+  max-width: 46rem;
+}
+:root:root .ds-load-day {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--s-2) 0 var(--s-1);
+  border-radius: 9px;
+  color: var(--ink-2);
+}
+:root:root .ds-load-day[data-today='true'] {
+  background: var(--n-50);
+  color: var(--ink);
+}
+:root:root .ds-load-label {
+  font: var(--w-medium) 12.5px/18px var(--font-text);
+  text-transform: capitalize;
+}
+:root:root .ds-load-day[data-today='true'] .ds-load-label {
+  color: var(--accent);
+  font-weight: var(--w-semibold);
+}
+:root:root .ds-load-number {
+  font: var(--w-medium) 18px/24px var(--font-display);
+  font-stretch: var(--stretch-title);
+  color: var(--ink);
+}
+:root:root .ds-load-day .dash-day-columns {
+  width: min(42px, 100%);
+  height: auto;
+  margin-top: 4px;
+}
+:root:root .ds-load-day .dash-mark-planned {
+  fill: var(--data-planned);
+}
+:root:root .ds-load-day .dash-mark-due {
+  fill: var(--data-due);
+}
+@media (max-width: 920px) {
+  :root:root .ds-section-chart[data-chart='organizar'] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6);
+  }
+}
+/* On phones the list comes first; the section's chart follows it. */
+@media (max-width: 700px) {
+  :root:root :is(.workspace, .ops-finance):has(> .ds-section-chart[data-chart]) {
+    display: flex;
+    flex-direction: column;
+  }
+  :root:root :is(.workspace, .ops-finance) > .ds-section-chart[data-chart='organizar'],
+  :root:root .ops-finance > .ds-section-chart[data-chart='cartera'],
+  :root:root .workspace > .ds-section-chart[data-chart='career'] {
+    order: 9;
+    margin-top: var(--s-8);
+    padding-top: 0;
+  }
+  :root:root details.ui-filters > summary {
+    border-radius: var(--r-pill);
+  }
+}
+
+/* Inicio: Career closes the page on its own row. */
+:root:root .dash-sources-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root:root .dash-sources-row > section {
+  max-width: 46rem;
+}
+:root:root :is(.actions, .workspace-form-actions, .ops-form-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}

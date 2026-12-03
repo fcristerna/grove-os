@@ -1,9 +1,9 @@
 .ops {
-  --ops-ink: #191414;
-  --ops-muted: #665a54;
-  --ops-wine: #6f0303;
-  --ops-line: #ded5cf;
-  --ops-paper: #fffdfb;
+  --ops-ink: var(--n-900);
+  --ops-muted: var(--n-600);
+  --ops-wine: var(--accent);
+  --ops-line: var(--n-200);
+  --ops-paper: var(--n-0);
   color: var(--ops-ink);
   font-family: var(--body, 'Schibsted Grotesk', sans-serif);
   min-width: 0;
@@ -20,7 +20,7 @@
 }
 .ops a.primary,
 .ops a.primary:hover {
-  color: #fff;
+  color: var(--n-0);
 }
 .ops button,
 .ops a,
@@ -128,7 +128,7 @@
 .ops :where(input, select, textarea) {
   font: 400 1rem/1.5 var(--body);
   color: var(--ops-ink);
-  border: 1px solid var(--input, #97877d);
+  border: 1px solid var(--input, var(--n-450));
   background: var(--ops-paper);
   border-radius: 0.4rem;
   min-height: 46px;
@@ -242,8 +242,8 @@
 }
 .ops-notice,
 .ops-pending {
-  background: #f6ecdf;
-  border: 1px solid #d9c5ad;
+  background: var(--warning-wash);
+  border: 1px solid var(--warning-line);
   border-radius: 0.5rem;
   padding: 1rem 1.2rem;
   font-size: 0.875rem;
@@ -553,10 +553,10 @@
 }
 .ops-agenda-day[data-today='true'] {
   box-shadow: inset 0 3px 0 var(--ops-wine);
-  background: #faf2ee;
+  background: var(--n-50);
 }
 .ops-agenda-day[data-outside-month='true'] {
-  background: #f4efea;
+  background: var(--n-100);
 }
 .ops-agenda-day h2 {
   font: 600 0.875rem/1.6 var(--body);

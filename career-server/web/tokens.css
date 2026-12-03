@@ -1,0 +1,254 @@
+/* Tokens. The one place that defines color, type, space, radius, elevation and
+   motion. Every other stylesheet reads these names; the older custom properties are
+   bridged below, so no layer keeps its own palette.
+
+   Color. Neutrals are one cool ramp in OKLCH (hue 265, chroma 0.002–0.012) with
+   evenly spaced lightness, so steps look equally far apart. Text contrast on white:
+   --ink 17.6, --ink-2 6.8, --ink-3 5.3 (≥ 4.5 also on --n-50). --ink-4 is for marks
+   and large text only. The accent is the current vino (#6f0303, 12.4 on white); the
+   landing may adjust it, and that is my call.
+   Data. Planned #3a6ea5 and due #951c2e pass the data-viz validator on white:
+   lightness band, chroma floor, CVD ΔE 17.9 (deutan), normal ΔE 24.9, ≥ 3:1. */
+
+:root {
+  /* Neutral ramp (OKLCH L): 1.000 .988 .972 .945 .925 .902 .850 .720 .620 .530 .470 .390 .300 .215 */
+  --n-0: #ffffff;
+  --n-25: #fafbfc;
+  --n-50: #f5f6f8;
+  --n-100: #ebedef;
+  --n-150: #e4e6ea;
+  --n-200: #dddfe3;
+  --n-300: #cbced2;
+  --n-400: #a2a5aa;
+  --n-450: #83868c;
+  --n-500: #686c73;
+  --n-600: #575b62;
+  --n-700: #42454c;
+  --n-800: #2b2e33;
+  --n-900: #18191d;
+
+  /* Accent (vino) and its steps on the same hue (28.8). */
+  --accent: #6f0303;
+  --accent-hover: #590000;
+  --accent-700: #8d1b15;
+  --accent-wash: #fff4f2;
+  --accent-track: #fce3df;
+  --accent-line: #f0c5bf;
+  --on-accent: #ffffff;
+
+  /* Status: reserved, always with an icon or a word, never color alone. */
+  --critical: #b02a2d;
+  --critical-wash: #fff1f0;
+  --critical-line: #f0c5c1;
+  --success: #2b7440;
+  --success-wash: #e8f9eb;
+  --success-line: #b9dcc1;
+  --warning: #9d6300;
+  --warning-wash: #fff3df;
+  --warning-line: #ecd2a4;
+  --warning-ink: #6a421f;
+
+  /* Semantic roles. */
+  --canvas: var(--n-0);
+  --surface: var(--n-0);
+  --surface-sunken: var(--n-50);
+  --surface-hover: var(--n-25);
+  --ink: var(--n-900);
+  --ink-2: var(--n-600);
+  --ink-3: var(--n-500);
+  --ink-4: var(--n-400);
+  --line: var(--n-150);
+  --line-strong: var(--n-300);
+  --line-input: #898c92; /* 3.4:1 on white: a field's edge must be seen */
+  --focus: var(--accent);
+
+  /* Data. */
+  --data-planned: #3a6ea5;
+  --data-due: #951c2e;
+  --data-track: var(--n-100);
+  --data-muted: var(--n-400);
+  --data-grid: var(--n-150);
+  --data-base: var(--n-300);
+  --data-planned-wash: #ecf4fe;
+  /* Light steps of each series for the part still open (OKLCH L .83 on the series hue). */
+  --data-planned-light: #aecaeb;
+  --data-due-light: #ecb8b8;
+  /* The same series over the dark tooltip. */
+  --data-planned-on-dark: #8fb3dc;
+  --data-due-on-dark: #e58b97;
+  /* What is done is drawn in ink; the accent is kept for what needs attention.
+    Consistency ramp: the neutral ramp, light to dark (sequential, one hue). */
+  --data-ink: var(--n-800);
+  --data-history: var(--n-300);
+  --heat-0: var(--n-100);
+  --heat-1: var(--n-300);
+  --heat-2: var(--n-450);
+  --heat-3: var(--n-600);
+  --heat-4: var(--n-800);
+
+  /* Type (landing sheet, 1 Dec 2026): Zalando Sans for everything, SIL OFL 1.1, served
+    from this computer. Hierarchy comes from width and size, not color: titles at 125 %
+    width and 500, text at 100 % and 400, emphasis and figures at 600. Sizes are the
+    sheet's steps brought to a dense app; tracking tightens as size grows. */
+  --font-display: 'Zalando Sans', system-ui, sans-serif;
+  --font-text: 'Zalando Sans', system-ui, sans-serif;
+  /* The wordmark of Grove OS keeps its own face: it is identity, and it changes only on purpose. */
+  --font-brand: Fraunces, Georgia, serif;
+  --font-mono: 'Zalando Sans', system-ui, sans-serif;
+  --stretch-title: 125%;
+  --stretch-text: 100%;
+  --t-caption: 12.5px;
+  --l-caption: 18px;
+  --t-footnote: 13.5px;
+  --l-footnote: 19px;
+  --t-body: 15px;
+  --l-body: 23px;
+  --t-callout: 16px;
+  --l-callout: 24px;
+  --t-title-3: 19px;
+  --l-title-3: 25px;
+  --t-title-2: 21px;
+  --l-title-2: 27px;
+  --t-title-1: 32px;
+  --l-title-1: 38px;
+  --t-display: clamp(36px, 3.6vw, 48px);
+  --l-display: 1.05;
+  --track-display: -0.025em;
+  --track-title: -0.015em;
+  --track-body: 0;
+  --track-caption: 0;
+  --w-regular: 400;
+  --w-medium: 500;
+  --w-semibold: 600;
+
+  /* Space: 4 px base. */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+
+  /* Radius: controls and surfaces, plus a pill for counts. */
+  --r-control: 8px;
+  --r-surface: 12px;
+  --r-pill: 999px;
+
+  /* Elevation: pages use tone and hairlines; only floating layers cast a shadow. */
+  --e-float: 0 1px 2px rgb(24 25 29 / 0.06), 0 8px 24px rgb(24 25 29 / 0.1);
+  --e-tooltip: 0 6px 18px rgb(24 25 29 / 0.2);
+
+  /* Motion: short, critically damped, and none when the system asks for less. */
+  --m-fast: 120ms;
+  --m-base: 200ms;
+  --m-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@font-face {
+  font-family: 'Zalando Sans';
+  src: url('fonts/zalandosans.ttf') format('truetype');
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --ink-2: var(--n-700);
+    --ink-3: var(--n-600);
+    --line: var(--n-400);
+    --line-strong: var(--n-500);
+    --line-input: var(--n-600);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --m-fast: 0ms;
+    --m-base: 0ms;
+  }
+}
+
+/* Bridge: every older custom property reads a token. Same selectors as where each
+   layer declared them (plus the :root hook), so this later file wins without !important. */
+:root:root,
+:root:root body {
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --border: var(--line);
+  --muted: var(--n-50);
+  --muted-foreground: var(--ink-2);
+  --input: var(--line-input);
+  --primary: var(--accent);
+  --primary-foreground: var(--on-accent);
+  --accent-foreground: var(--on-accent);
+  --ring: var(--focus);
+  --sidebar: var(--n-25);
+  --sidebar-border: var(--line);
+  --sidebar-foreground: var(--ink);
+  --success-surface: var(--success-wash);
+  --success-ink: var(--success);
+  --success-border: var(--success-line);
+  --pending-surface: var(--warning-wash);
+  --pending-ink: var(--warning-ink);
+  --pending-border: var(--warning-line);
+  --brand: var(--font-display);
+  --display: var(--font-display);
+  --body: var(--font-text);
+  --mono: var(--font-mono);
+  --ui-line: var(--line);
+  --ui-ink: var(--ink);
+  --ui-quiet: var(--ink-2);
+  --ui-wine: var(--accent);
+  --ui-control: var(--r-control);
+  --ui-surface: var(--r-surface);
+  --radius: var(--r-surface);
+}
+:root:root .home-desk,
+:root:root .ds-viz {
+  --home-wine: var(--accent);
+  --home-ink: var(--ink);
+  --home-quiet: var(--ink-2);
+  --home-line: var(--line);
+  --viz-planned: var(--data-planned);
+  --viz-due: var(--data-due);
+  --viz-track: var(--data-track);
+  --viz-muted: var(--data-muted);
+  --viz-grid: var(--data-grid);
+  --viz-surface: var(--surface);
+  --viz-panel: var(--surface-sunken);
+  --viz-ink: var(--ink);
+  --viz-quiet: var(--ink-2);
+}
+:root:root .workspace {
+  --ws-ink: var(--ink);
+  --ws-quiet: var(--ink-2);
+  --ws-line: var(--line);
+  --ws-paper: var(--surface);
+  --ws-wine: var(--accent);
+}
+:root:root .ops {
+  --ops-ink: var(--ink);
+  --ops-muted: var(--ink-2);
+  --ops-wine: var(--accent);
+  --ops-line: var(--line);
+  --ops-paper: var(--surface);
+}
+:root:root .daily-home {
+  --daily-ink: var(--ink);
+  --daily-secondary: var(--ink-2);
+  --daily-rule: var(--line);
+  --daily-accent: var(--accent);
+}
+:root:root .study-area {
+  --study-ink: var(--ink);
+  --study-quiet: var(--ink-2);
+  --study-line: var(--line);
+  --study-plan: var(--data-planned);
+  --study-due: var(--data-due);
+}

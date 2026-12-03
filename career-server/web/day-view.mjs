@@ -1,3 +1,4 @@
+import { agendaLoad } from './section-charts.mjs';
 import { loadingState } from './ui-helpers.mjs';
 import { createFinance } from './finance-view.mjs';
 import {
@@ -703,6 +704,20 @@ export function createDay({ content, api, epoch, el, title, p, link, announce })
             : 'No hay fechas registradas en este intervalo.',
         ),
       );
+    }
+    if (r.mode === 'week') {
+      const loadDays = [];
+      for (let day = value.from; ; day = plusDays(day, 1)) {
+        const items = byDate.get(day) ?? [];
+        loadDays.push({
+          date: day,
+          planned: items.filter((i) => i.plannedDate === day).length,
+          due: items.filter((i) => i.dueDate === day).length,
+        });
+        if (day === value.to) break;
+      }
+      const load = agendaLoad(loadDays, value.today);
+      if (load) root.append(load);
     }
     root.append(grid);
     if (empty.length)

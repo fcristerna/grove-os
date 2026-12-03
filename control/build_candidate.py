@@ -17,24 +17,34 @@ import candidate
 COORD = candidate.CONTROL
 WORK = Path(__file__).resolve().parents[3]
 APP = candidate.APP
-# Release manifest of the installed v0.20 Lab (sealed 2026-11-29) that the Diario starts from.
-BASE_PIN = '78dd2644dd0a986d8e7c2199abbc32bf2980ccd2d9bca1ccb624516525ed59ff'
+# Release manifest of the installed Grove OS Diario (sealed 2026-11-29) that v0.21 starts from.
+BASE_PIN = '6b49fade4b5adb03919b7cbf898ec21a8d0596e83593ef7df8ecd1ede2cd1552'
 PYTHON = candidate.PYTHON
 ENTRY = 'demos/os-lab/control/launcher.py'
-# The Diario adds no file to the v0.20 seal. Build-time tooling stays outside the operator's runtime.
-ADDITIONS = ()
-# Daily accesses only. Examples stay reachable from inside the app, not as a daily
-# access, and generations are a recovery tool run by the launcher CLI.
-# 'close' is composed here: back up both realms, confirm the attempt is complete,
-# then stop. The published receipt (lookup outcome 'complete') is the proof, even if
-# the backup reply was lost. An incomplete backup is reported and the app is closed anyway.
+# Files v0.21 adds to the Diario seal: the token module, the v0.21 layer, its chart primitives
+# and Zalando Sans (SIL OFL 1.1, unmodified original with its license).
+# Build-time tooling stays outside the operator's runtime.
+ADDITIONS = (
+    'demos/os-lab/career-server/web/tokens.css',
+    'demos/os-lab/career-server/web/theme.css',
+    'demos/os-lab/career-server/web/week-charts.mjs',
+    'demos/os-lab/career-server/web/section-charts.mjs',
+    'demos/os-lab/career-server/web/fonts/zalandosans.ttf',
+    'demos/os-lab/career-server/web/fonts/zalandosans-OFL.txt',
+)
+# This is a lab candidate: the full lab accesses, as in v0.20. Its Cerrar only stops;
+# the backup-then-stop close stays a Diario access.
+_L = candidate.LABEL
 WRAPPERS = {
-    'Abrir Grove OS': 'open_owner',
-    'Cerrar Grove OS': 'close',
-    'Respaldar Grove OS': 'backup',
-    'Estado de Grove OS': 'status',
-    'Renovar sesión de Grove OS': 'renew_owner',
-    'Consultar respaldo de Grove OS': 'backup_status',
+    'Abrir ' + _L: 'open_owner',
+    'Renovar sesión ' + _L: 'renew_owner',
+    'Probar ' + _L: 'open_examples',
+    'Renovar ejemplos ' + _L: 'renew_examples',
+    'Respaldar ' + _L: 'backup',
+    'Consultar respaldo ' + _L: 'backup_status',
+    'Generaciones ' + _L: 'generations',
+    'Cerrar ' + _L: 'stop',
+    'Estado ' + _L: 'status',
 }
 LOCK = COORD / 'BUILD_INPUTS.json'
 

@@ -1,3 +1,4 @@
+import { careerChart } from './section-charts.mjs';
 import { snapshotForm, markFormSaved } from './form-continuity.mjs';
 import { loadingInline } from './ui-helpers.mjs';
 import {
@@ -677,6 +678,8 @@ export function createCareer({ content, api, epoch, session, el, title, p, link,
   async function applications(root, id) {
     const value = await readCareerApplications(api);
     root.append(p('Solo lectura', 'workspace-origin'));
+    if (!id && value.status === 'available' && value.applications.length)
+      root.append(careerChart(value, document.documentElement.dataset.realm));
     if (value.status !== 'available') {
       root.append(
         E(

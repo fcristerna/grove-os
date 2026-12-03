@@ -1,9 +1,9 @@
 .workspace {
-  --ws-ink: var(--foreground, #191414);
-  --ws-quiet: var(--muted-foreground, #665a54);
-  --ws-line: var(--border, #ded5cf);
-  --ws-paper: var(--card, #fffdfb);
-  --ws-wine: var(--accent, #6f0303);
+  --ws-ink: var(--foreground, var(--n-900));
+  --ws-quiet: var(--muted-foreground, var(--n-600));
+  --ws-line: var(--border, var(--n-200));
+  --ws-paper: var(--card, var(--n-0));
+  --ws-wine: var(--accent, var(--accent));
   color: var(--ws-ink);
   min-width: 0;
   max-width: 100%;
@@ -101,11 +101,11 @@
 }
 .workspace .primary {
   background: var(--ws-wine);
-  color: #fffdfb;
+  color: var(--n-0);
   border: 1px solid var(--ws-wine);
 }
 .workspace .primary:hover {
-  background: #540202;
+  background: var(--accent-hover);
 }
 .workspace .secondary {
   background: var(--ws-paper);
@@ -230,7 +230,7 @@
 .workspace textarea {
   font: 400 1rem/1.5 var(--body);
   color: var(--ws-ink);
-  border: 1px solid var(--input, #97877d);
+  border: 1px solid var(--input, var(--n-450));
   background: var(--ws-paper);
   border-radius: 0.4rem;
   min-height: 44px;
@@ -296,8 +296,8 @@
 .workspace-scope,
 .workspace-pending {
   padding: 1rem 1.2rem;
-  border: 1px solid #d9c5ad;
-  background: #f6ecdf;
+  border: 1px solid var(--warning-line);
+  background: var(--warning-wash);
   border-radius: 0.5rem;
   font-size: 0.875rem;
   line-height: 1.7;
@@ -626,7 +626,7 @@
 }
 .workspace-day[data-today='true'] {
   box-shadow: inset 0 3px 0 var(--ws-wine);
-  background: #faf2ee;
+  background: var(--n-50);
 }
 .workspace-day h2,
 .workspace-day h3 {
@@ -778,10 +778,10 @@
 .workspace-command {
   width: min(38rem, calc(100vw - 2rem));
   padding: 1.5rem;
-  background: #fffdfb;
-  border: 1px solid #ded5cf;
+  background: var(--n-0);
+  border: 1px solid var(--n-200);
   border-radius: 0.9rem;
-  color: #191414;
+  color: var(--n-900);
   max-height: 80dvh;
   overflow: auto;
   box-shadow: 0 24px 100px #19141433;
@@ -803,12 +803,12 @@
   margin: 0;
 }
 .workspace-command .workspace-text-button {
-  color: #6f0303 !important;
+  color: var(--accent) !important;
 }
 .workspace-command input {
   width: 100%;
-  border: 1px solid var(--input, #97877d);
-  background: #fffdfb;
+  border: 1px solid var(--input, var(--n-450));
+  background: var(--n-0);
   padding: 0.85rem;
   border-radius: 0.45rem;
   font: 400 1rem/1.5 var(--body);
@@ -826,29 +826,29 @@
   display: block;
   min-height: 44px;
   padding: 0.75rem 0.4rem;
-  border-bottom: 1px solid #ded5cf;
-  color: #191414;
+  border-bottom: 1px solid var(--n-200);
+  color: var(--n-900);
   text-decoration: none;
   font-size: 0.9rem;
   overflow-wrap: anywhere;
 }
 .workspace-command-results a:hover,
 .workspace-command-results a:focus-visible {
-  background: #f6f2ef;
-  color: #6f0303;
+  background: var(--n-50);
+  color: var(--accent);
 }
 .workspace-command-results li > .workspace-meta {
   padding: 0 0.4rem 0.7rem;
 }
 .workspace-command-help {
   font-size: 0.875rem;
-  color: #665a54;
+  color: var(--n-600);
   margin: 1.3rem 0 0;
 }
 .workspace-command button:focus-visible,
 .workspace-command input:focus-visible,
 .workspace-command a:focus-visible {
-  outline: 3px solid #6f0303;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 @media (min-width: 1450px) {
@@ -975,7 +975,7 @@
   }
   .workspace-day li {
     padding-bottom: 1rem;
-    border-bottom: 1px solid #e8e0da;
+    border-bottom: 1px solid var(--n-200);
     margin-bottom: 1rem;
   }
   .workspace-day li:last-child {

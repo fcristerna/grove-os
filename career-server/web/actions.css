@@ -13,7 +13,7 @@
 .side-panel .area-navigation .ui-section-icon {
   width: 23px;
   height: 23px;
-  color: #53535e;
+  color: var(--n-600);
 }
 .ui-section-icon [opacity] {
   fill: var(--primary);
@@ -26,7 +26,7 @@
   opacity: 0.24;
 }
 .side-panel .area-navigation a:hover .ui-section-icon {
-  color: #33323a;
+  color: var(--n-800);
 }
 .profile-avatar {
   width: 30px;
@@ -46,10 +46,10 @@
   gap: 0.4rem;
   min-height: 44px;
   padding: 0.5rem 0.8rem;
-  border: 1px solid #d5d6dc;
+  border: 1px solid var(--n-200);
   border-radius: 6px;
-  background: #fff;
-  color: #47474f;
+  background: var(--n-0);
+  color: var(--n-700);
   font-size: 0.84rem;
   font-weight: 500;
   box-shadow: none;
@@ -57,16 +57,16 @@
 .ui-capture .ui-icon {
   width: 17px;
   height: 17px;
-  color: #62626c;
+  color: var(--n-600);
 }
 .shell-capture.ui-capture:hover {
-  background: #f5f5f7;
-  border-color: #bbbcc4;
-  color: #252428;
+  background: var(--n-50);
+  border-color: var(--n-300);
+  color: var(--n-800);
 }
 .shell-capture.ui-capture:active {
-  background: #e9e9ed;
-  border-color: #a7a8b1;
+  background: var(--n-100);
+  border-color: var(--n-400);
   transition: none;
 }
 .workspace :is(button, a).primary,
@@ -77,8 +77,8 @@ a.primary {
   padding: 0.65rem 0.95rem;
   border-radius: 6px;
   border: 1px solid transparent;
-  background: #740909;
-  color: #fff;
+  background: var(--accent);
+  color: var(--n-0);
   box-shadow: none;
   font-size: 0.875rem;
   font-weight: 550;
@@ -87,14 +87,14 @@ a.primary {
 .ops :is(button, a).primary:hover,
 button.primary:hover,
 a.primary:hover {
-  background: #620707;
-  color: #fff;
+  background: var(--accent);
+  color: var(--n-0);
 }
 .workspace :is(button, a).primary:active,
 .ops :is(button, a).primary:active,
 button.primary:active,
 a.primary:active {
-  background: #510505;
+  background: var(--accent-hover);
   transition: none;
 }
 .workspace .secondary,
@@ -132,7 +132,7 @@ a.primary:active,
   border: 0;
   border-radius: 0;
   background: none;
-  color: #50515a;
+  color: var(--n-600);
   font-size: 0.8125rem;
   font-weight: 500;
 }
@@ -162,21 +162,21 @@ a.primary:active,
   background: none;
   min-height: 44px;
   padding: 0.65rem 0.8rem;
-  color: #666670;
+  color: var(--n-500);
   box-shadow: none;
   font-weight: 450;
 }
 .workspace .workspace-filters > a.is-current,
 .ops .ops-tabs > a.is-current {
   border-bottom-color: var(--primary);
-  color: #33323a;
+  color: var(--n-800);
   background: none;
   font-weight: 550;
 }
 .workspace .workspace-filters > a:hover,
 .ops .ops-tabs > a:hover {
-  color: #252428;
-  background: #efeff2;
+  color: var(--n-800);
+  background: var(--n-100);
 }
 @media (max-width: 600px) {
   .navigation-toggle > .ui-icon {
@@ -229,13 +229,13 @@ a.primary:active,
 
 /* Shared shell: continuous paper rail, white work surface and the original Grove ink. */
 :root {
-  --background: #fff;
-  --foreground: #242322;
-  --muted: #f4f3f1;
-  --muted-foreground: #615e5b;
-  --border: #deddd8;
-  --sidebar: #f7f6f3;
-  --sidebar-border: #deddd8;
+  --background: var(--n-0);
+  --foreground: var(--n-900);
+  --muted: var(--n-50);
+  --muted-foreground: var(--n-600);
+  --border: var(--n-200);
+  --sidebar: var(--n-50);
+  --sidebar-border: var(--n-200);
   --shell-height: 4rem;
   --sidebar-width: 13.75rem;
 }
@@ -243,7 +243,7 @@ body {
   font-optical-sizing: auto;
 }
 .surface-header {
-  background: #fff;
+  background: var(--n-0);
   border-bottom-color: var(--sidebar-border);
 }
 .surface-header .header-inner {
@@ -283,7 +283,7 @@ body {
 }
 #surface-parent:not([hidden]) + #surface-title {
   padding-inline-start: 0.7rem;
-  border-inline-start: 1px solid #c6c3bd;
+  border-inline-start: 1px solid var(--n-300);
 }
 
 .side-panel {
@@ -297,7 +297,7 @@ body {
   font-size: 0.75rem;
   font-weight: 550;
   letter-spacing: 0.01em;
-  color: #655e59;
+  color: var(--n-600);
 }
 .navigation-group {
   gap: 0.06rem;
@@ -307,7 +307,7 @@ body {
   padding: 0.56rem 0.8rem;
   border-radius: 0.36rem;
   gap: 0.72rem;
-  color: #4e4b48;
+  color: var(--n-700);
   font-size: 0.92rem;
   font-weight: 470;
   letter-spacing: -0.012em;
@@ -315,16 +315,16 @@ body {
 .side-panel .area-navigation a .ui-section-icon {
   width: 1.32rem;
   height: 1.32rem;
-  color: #625d58;
+  color: var(--n-600);
 }
 .side-panel .area-navigation a:hover {
-  background: #eeede9;
+  background: var(--n-100);
 }
 .side-panel .area-navigation a[aria-current='page'] {
   color: var(--primary);
   font-weight: 635;
   border-color: transparent;
-  background: #f0e5e3;
+  background: var(--n-150);
 }
 .side-panel .area-navigation[data-halo-ready='true'] a[aria-current='page'] {
   background: transparent;
@@ -334,7 +334,7 @@ body {
 }
 .ui-navigation-halo {
   border-radius: 0.36rem;
-  background: linear-gradient(92deg, #e9d6d3 0%, #f0e5e2 54%, transparent 100%);
+  background: linear-gradient(92deg, var(--accent-track) 0%, var(--n-150) 54%, transparent 100%);
 }
 .ui-navigation-halo::before {
   width: 3px;
@@ -354,9 +354,9 @@ body {
   display: inline-flex;
   gap: 0.5rem;
   padding: 0.5rem 0.8rem;
-  border-color: #d8c7c5;
+  border-color: var(--accent-line);
   border-radius: 0.45rem;
-  background: #fff;
+  background: var(--n-0);
   color: var(--primary);
   font-size: 0.875rem;
   font-weight: 550;
@@ -369,11 +369,11 @@ body {
 }
 .shell-capture.ui-capture:hover {
   color: var(--primary);
-  border-color: #bc9996;
-  background: #faf4f3;
+  border-color: var(--n-400);
+  background: var(--n-50);
 }
 .shell-capture.ui-capture:active {
-  background: #f1e2df;
+  background: var(--accent-track);
 }
 
 /* The in-page action takes precedence once the generic list, editor or empty Home is ready. */
@@ -394,14 +394,14 @@ body:has(#content .workspace-now .workspace-empty > button.primary) #shell-captu
   font-weight: 570;
 }
 #profile-context {
-  color: #68635e;
+  color: var(--n-500);
 }
 .profile-button {
   border-color: transparent;
 }
 .profile-button:hover,
 .profile-button[aria-expanded='true'] {
-  background: #eeede9;
+  background: var(--n-100);
   border-color: transparent;
 }
 .account-menu {
@@ -533,10 +533,10 @@ html[data-section-cover] .app-body #main-title {
 }
 @media (prefers-contrast: more) {
   :root {
-    --muted-foreground: #404040;
-    --border: #8b8985;
-    --sidebar-border: #8b8985;
-    --input: #73716f;
+    --muted-foreground: var(--n-700);
+    --border: var(--n-450);
+    --sidebar-border: var(--n-450);
+    --input: var(--n-500);
   }
   .shell-capture.ui-capture {
     border-color: currentColor;

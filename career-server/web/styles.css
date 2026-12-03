@@ -29,32 +29,32 @@
 
 :root {
   color-scheme: light;
-  --background: #f6f2ef;
-  --foreground: #191414;
-  --card: #fffdfb;
-  --border: #ded5cf;
-  --muted: #eee8e3;
-  --muted-foreground: #665a54;
-  --primary: #6f0303;
-  --primary-foreground: #fdfbfa;
-  --input: #97877d;
-  --accent: #6f0303;
-  --accent-foreground: #fdfbfa;
-  --ring: #6f0303;
-  --sidebar: #eee8e3;
-  --sidebar-border: #d7ccc5;
-  --sidebar-foreground: #191414;
+  --background: var(--n-50);
+  --foreground: var(--n-900);
+  --card: var(--n-0);
+  --border: var(--n-200);
+  --muted: var(--n-150);
+  --muted-foreground: var(--n-600);
+  --primary: var(--accent);
+  --primary-foreground: var(--n-25);
+  --input: var(--n-450);
+  --accent: var(--accent);
+  --accent-foreground: var(--n-25);
+  --ring: var(--accent);
+  --sidebar: var(--n-150);
+  --sidebar-border: var(--n-300);
+  --sidebar-foreground: var(--n-900);
   --radius: 0.625rem;
   --shell-height: 4rem;
   --sidebar-width: 14.5rem;
   --text-meta: 0.875rem;
   --space-section: 1.5rem;
-  --success-surface: #e4eee5;
-  --success-ink: #25543a;
-  --success-border: #b9d1bd;
-  --pending-surface: #f5e8d7;
-  --pending-ink: #6a421f;
-  --pending-border: #d9bfa1;
+  --success-surface: var(--success-wash);
+  --success-ink: var(--success);
+  --success-border: var(--success-line);
+  --pending-surface: var(--warning-wash);
+  --pending-ink: var(--warning-ink);
+  --pending-border: var(--warning-line);
   --brand: Fraunces, Georgia, serif;
   --display: var(--body);
   --body: Geist, 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -451,8 +451,8 @@ h2 {
   color: var(--accent-foreground);
 }
 .primary:active {
-  background: #530202;
-  border-color: #530202;
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 .secondary {
   border: 1px solid var(--input);
@@ -463,7 +463,7 @@ h2 {
   background: var(--muted);
 }
 .secondary:active {
-  background: #e5dcd6;
+  background: var(--n-200);
 }
 .stale,
 .receipt {
@@ -1012,7 +1012,7 @@ blockquote {
 }
 
 .session-area .mode {
-  color: #6f0303;
+  color: var(--accent);
   font-weight: 650;
 }
 
@@ -1150,7 +1150,7 @@ blockquote {
 }
 .side-panel .area-navigation a:hover {
   color: var(--foreground);
-  background: #e5dcd6;
+  background: var(--n-200);
 }
 .side-panel .area-navigation a[aria-current='page'] {
   background: var(--card);
@@ -1621,10 +1621,10 @@ html[data-session='inactive'] .app-body {
 }
 @media (prefers-contrast: more) {
   :root {
-    --muted-foreground: #463d39;
-    --border: #8a7a71;
-    --sidebar-border: #8a7a71;
-    --input: #8a7a71;
+    --muted-foreground: var(--n-700);
+    --border: var(--n-450);
+    --sidebar-border: var(--n-450);
+    --input: var(--n-450);
   }
 }
 
@@ -1701,15 +1701,15 @@ html[data-session='inactive'] .app-body {
   font-weight: 600;
 }
 .academic-nav a[aria-current='page'] {
-  background: #6f0303;
-  color: #fffdfb;
+  background: var(--accent);
+  color: var(--n-0);
 }
 .academic-nav a:hover {
-  background: #eee8e3;
-  color: #191414;
+  background: var(--n-150);
+  color: var(--n-900);
 }
 .academic-nav a[aria-current='page']:hover {
-  background: #580303;
+  background: var(--accent-hover);
   color: white;
 }
 .academic-hero {
@@ -1720,9 +1720,9 @@ html[data-session='inactive'] .app-body {
 }
 .academic-next {
   padding: 30px;
-  border: 1px solid #dfd4cc;
+  border: 1px solid var(--n-200);
   border-radius: 24px;
-  background: #f0e8e1;
+  background: var(--n-100);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1746,7 +1746,7 @@ html[data-session='inactive'] .app-body {
 }
 .academic-time span {
   font-size: 22px;
-  color: #675e59;
+  color: var(--n-600);
 }
 .academic-quick {
   display: grid;
@@ -1761,21 +1761,21 @@ html[data-session='inactive'] .app-body {
 .academic-provenance {
   margin-top: 24px;
   padding: 16px 0;
-  border-top: 1px solid #ded5cd;
+  border-top: 1px solid var(--n-200);
   font-size: 14px;
-  color: #5c5250;
+  color: var(--n-600);
 }
 .academic-provenance summary {
   cursor: pointer;
   font-weight: 600;
-  color: #6f0303;
+  color: var(--accent);
 }
 .academic-provenance p {
   max-width: 75ch;
 }
 .academic-unavailable {
-  border: 1px solid #e1d3b9;
-  background: #f7f0df;
+  border: 1px solid var(--warning-line);
+  background: var(--warning-wash);
   border-radius: 20px;
   padding: 28px;
 }
@@ -1800,11 +1800,11 @@ html[data-session='inactive'] .app-body {
   grid-template-columns: 90px minmax(0, 1fr);
   gap: 20px;
   padding: 20px 0;
-  border-top: 1px solid #e5dcd4;
+  border-top: 1px solid var(--n-200);
 }
 .academic-timeline time {
   padding-left: 14px;
-  border-left: 3px solid #6f0303;
+  border-left: 3px solid var(--accent);
 }
 .academic-timeline time strong,
 .academic-timeline time span {
@@ -1813,7 +1813,7 @@ html[data-session='inactive'] .app-body {
 .academic-timeline time span {
   font-size: 14px;
   margin-top: 7px;
-  color: #6b6059;
+  color: var(--n-600);
 }
 .academic-timeline h3,
 .academic-courses h3,
@@ -1837,7 +1837,7 @@ html[data-session='inactive'] .app-body {
   gap: 5px;
   margin: 12px 0 22px;
   padding: 6px;
-  background: #eee8e3;
+  background: var(--n-150);
   border-radius: 15px;
 }
 .academic-days a {
@@ -1848,8 +1848,8 @@ html[data-session='inactive'] .app-body {
   border-radius: 10px;
 }
 .academic-days [aria-current='date'] {
-  background: #fffdfb;
-  color: #6f0303;
+  background: var(--n-0);
+  color: var(--accent);
   font-weight: 700;
 }
 .academic-courses {
@@ -1859,7 +1859,7 @@ html[data-session='inactive'] .app-body {
 }
 .academic-courses li {
   padding: 18px 0;
-  border-bottom: 1px solid #e5dcd4;
+  border-bottom: 1px solid var(--n-200);
 }
 .academic-filters {
   display: flex;
@@ -1877,7 +1877,7 @@ html[data-session='inactive'] .app-body {
   justify-content: space-between;
   gap: 20px;
   padding: 22px 0;
-  border-top: 1px solid #e5dcd4;
+  border-top: 1px solid var(--n-200);
 }
 .academic-task-list a {
   font-size: 18px;
@@ -1903,15 +1903,15 @@ html[data-session='inactive'] .app-body {
   grid-template-columns: 210px minmax(0, 1fr);
   gap: 24px;
   padding: 20px 0;
-  border-top: 1px solid #e5dcd4;
+  border-top: 1px solid var(--n-200);
 }
 .academic-calendar-list time {
-  color: #6f0303;
+  color: var(--accent);
   font-size: 15px;
 }
 .academic-empty {
   padding: 20px 0;
-  color: #655a54;
+  color: var(--n-600);
   line-height: 1.6;
 }
 @media (max-width: 950px) {
@@ -2148,10 +2148,10 @@ html[data-session='inactive'] .app-body {
   white-space: nowrap;
 }
 .daily-home {
-  --daily-ink: #191414;
-  --daily-secondary: #695e59;
-  --daily-rule: #ded5cf;
-  --daily-accent: #790606;
+  --daily-ink: var(--n-900);
+  --daily-secondary: var(--n-600);
+  --daily-rule: var(--n-200);
+  --daily-accent: var(--accent-700);
   color: var(--daily-ink);
 }
 .app-body .daily-heading {
@@ -2178,15 +2178,15 @@ html[data-session='inactive'] .app-body {
 }
 .daily-refresh {
   background: transparent;
-  border: 1px solid #cfc2b9;
-  color: #493c35;
+  border: 1px solid var(--n-300);
+  color: var(--n-700);
   min-height: 42px;
   font-size: 0.875rem;
   padding: 0.5rem 0.9rem;
   border-radius: 8px;
 }
 .daily-refresh:hover {
-  background: #ebe2da;
+  background: var(--n-150);
 }
 .daily-grid {
   display: grid;
@@ -2221,8 +2221,8 @@ html[data-session='inactive'] .app-body {
   padding: 0;
 }
 .daily-feature {
-  background: #eee5dc;
-  border: 1px solid #dfcfc3;
+  background: var(--n-150);
+  border: 1px solid var(--n-300);
   border-radius: 14px;
   overflow: hidden;
 }
@@ -2233,7 +2233,7 @@ html[data-session='inactive'] .app-body {
   text-decoration: none;
 }
 .daily-feature-link:hover {
-  background: #e9ddd2;
+  background: var(--n-200);
 }
 .daily-row-top {
   display: flex;
@@ -2254,7 +2254,7 @@ html[data-session='inactive'] .app-body {
   height: 15px;
 }
 .daily-when {
-  color: #685950;
+  color: var(--n-600);
   font-size: 0.875rem;
   line-height: 1.4;
   text-align: right;
@@ -2300,13 +2300,13 @@ html[data-session='inactive'] .app-body {
   background: var(--card);
   color: var(--foreground);
   width: 100%;
-  border: 1px solid #d6cbc3;
+  border: 1px solid var(--n-300);
   border-radius: 8px;
   padding: 0.65rem 0.85rem;
   min-height: 44px;
 }
 .daily-list-tools input::placeholder {
-  color: #756960;
+  color: var(--n-500);
 }
 .daily-list-note {
   font-size: 0.875rem;
@@ -2319,7 +2319,7 @@ html[data-session='inactive'] .app-body {
 }
 .app-body .daily-group-title {
   font: 550 0.875rem/1.4 var(--body);
-  color: #75615a;
+  color: var(--n-500);
   margin: 0 0 0.2rem;
 }
 .daily-work-row {
@@ -2334,7 +2334,7 @@ html[data-session='inactive'] .app-body {
   border-radius: 6px;
 }
 .daily-row-link:hover {
-  background: #eee7df;
+  background: var(--n-150);
 }
 .daily-row-link .daily-row-top {
   margin-bottom: 0.35rem;
@@ -2352,7 +2352,7 @@ html[data-session='inactive'] .app-body {
   position: absolute;
   right: 0;
   top: 50%;
-  color: #75665e;
+  color: var(--n-500);
   transform: translateY(-50%);
 }
 .daily-agenda {
@@ -2411,11 +2411,11 @@ html[data-session='inactive'] .app-body {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #796f67;
+  background: var(--n-500);
   flex: none;
 }
 .daily-source-dot[data-state='available'] {
-  background: #466747;
+  background: var(--success);
 }
 .daily-source-status {
   text-align: right;
@@ -2431,7 +2431,7 @@ html[data-session='inactive'] .app-body {
   display: flex;
   align-items: center;
   gap: 0.7rem;
-  color: #554741;
+  color: var(--n-700);
   text-decoration: none;
   min-height: 44px;
   font-size: 0.875rem;
@@ -2442,10 +2442,10 @@ html[data-session='inactive'] .app-body {
 .daily-area-link .lucide-icon {
   width: 17px;
   height: 17px;
-  color: #806b5f;
+  color: var(--n-500);
 }
 .daily-area-link:hover {
-  background: #eae0d7;
+  background: var(--n-200);
   color: var(--daily-accent);
 }
 .daily-empty,
@@ -2471,7 +2471,7 @@ html[data-session='inactive'] .app-body {
 .daily-home button:focus-visible,
 .daily-home input:focus-visible,
 .daily-home summary:focus-visible {
-  outline: 2px solid #790606;
+  outline: 2px solid var(--accent-700);
   outline-offset: 4px;
 }
 .daily-home[data-layout='compact'] .daily-grid {
@@ -2512,7 +2512,7 @@ html[data-session='inactive'] .app-body {
 .app-body .frame:has(.daily-home) > .lab-banner {
   font-size: 0.875rem;
   margin-bottom: 1.5rem;
-  color: #6a5c53;
+  color: var(--n-600);
 }
 @media (min-width: 1600px) {
   .daily-grid {
@@ -2641,8 +2641,8 @@ html[data-session='inactive'] .app-body {
   grid-template-columns: 1fr 1fr;
   gap: 2rem;
   padding: 1.6rem 1.8rem;
-  background: #eee5dc;
-  border: 1px solid #dfcec0;
+  background: var(--n-150);
+  border: 1px solid var(--n-300);
   border-radius: 14px;
   margin-bottom: 2rem;
 }
@@ -2651,16 +2651,16 @@ html[data-session='inactive'] .app-body {
 }
 .system-response {
   font: 600 1.1rem/1.4 var(--body);
-  color: #255b43;
+  color: var(--success);
 }
 .system-response.system-expired {
-  color: #66584e;
+  color: var(--n-600);
 }
 .system-observed-at,
 .system-description {
   font-size: 0.88rem;
   line-height: 1.65;
-  color: #62534b;
+  color: var(--n-600);
 }
 .system-version {
   font-weight: 600;
@@ -2713,7 +2713,7 @@ html[data-session='inactive'] .app-body {
 }
 .system-backup-date {
   font-size: 0.9rem;
-  color: #62534b;
+  color: var(--n-600);
   display: block;
   margin-bottom: 0.8rem;
 }
@@ -2754,7 +2754,7 @@ html[data-session='inactive'] .app-body {
   gap: 1.5rem;
   margin: 1.5rem 0 2rem;
   padding: 1.25rem 0;
-  border-block: 1px solid var(--line, #d9ddd7);
+  border-block: 1px solid var(--line, var(--n-200));
 }
 .private-career-strip h2 {
   font-size: 1rem;
@@ -3154,12 +3154,12 @@ html[data-session='inactive'] .app-body {
   font: 600 0.88rem/1.4 var(--body);
 }
 .local-create-link:hover {
-  background: #540202;
+  background: var(--accent-hover);
 }
 .local-origin {
   font-size: 0.875rem;
   line-height: 1.65;
-  color: #665a54;
+  color: var(--n-600);
   max-width: 70ch;
   margin: 0.5rem 0 1.5rem;
 }
@@ -3214,7 +3214,7 @@ html[data-session='inactive'] .app-body {
 }
 .local-task-meta {
   font: 400 0.875rem/1.6 var(--body);
-  color: #665a54;
+  color: var(--n-600);
   max-width: 19rem;
   text-align: right;
   min-width: 0;
@@ -3231,8 +3231,8 @@ html[data-session='inactive'] .app-body {
 .daily-private-primary > .local-summary > .local-task-rows > li:first-child {
   padding: 0.8rem 1.1rem;
   margin: 1rem 0;
-  background: #fffdfb;
-  border: 1px solid #d8c7bc;
+  background: var(--n-0);
+  border: 1px solid var(--n-300);
   border-radius: 0.7rem;
 }
 .daily-private-primary > .local-summary > .local-task-rows > li:first-child > a {
@@ -3261,7 +3261,7 @@ html[data-session='inactive'] .app-body {
   margin: 0 0 0.65rem;
 }
 .local-empty p {
-  color: #665a54;
+  color: var(--n-600);
   margin: 0.5rem 0 1rem;
 }
 .local-filters {
@@ -3382,7 +3382,7 @@ html[data-session='inactive'] .app-body {
   font-size: 0.9rem;
 }
 .local-task-facts dt {
-  color: #665a54;
+  color: var(--n-600);
 }
 .local-task-facts dd {
   min-width: 0;
@@ -3421,8 +3421,8 @@ html[data-session='inactive'] .app-body {
 }
 .local-pending-notice {
   padding: 1rem 1.2rem;
-  background: #f5e8d7;
-  border: 1px solid #d9bfa1;
+  background: var(--warning-wash);
+  border: 1px solid var(--warning-line);
   border-radius: 0.55rem;
   max-width: 65ch;
   margin: 1.3rem 0;
@@ -3433,7 +3433,7 @@ html[data-session='inactive'] .app-body {
 }
 .local-result-count {
   font-size: 0.875rem;
-  color: #665a54;
+  color: var(--n-600);
   margin: 1rem 0 2rem;
 }
 .local-task-group {
@@ -3484,15 +3484,15 @@ html[data-session='inactive'] .app-body {
   line-height: 1.45;
   margin-top: 0.5rem;
   padding: 0.35rem 0.4rem;
-  background: #eee8e3;
+  background: var(--n-150);
   border-radius: 0.3rem;
   overflow-wrap: anywhere;
   text-decoration: none;
   color: var(--foreground);
 }
 .local-calendar-task.completed {
-  color: #25543a;
-  background: #e4eee5;
+  color: var(--success);
+  background: var(--success-wash);
 }
 .local-agenda-list {
   list-style: none;
@@ -3505,7 +3505,7 @@ html[data-session='inactive'] .app-body {
 .local-agenda-list time {
   display: block;
   font-size: 0.875rem;
-  color: #665a54;
+  color: var(--n-600);
   margin-bottom: 0.25rem;
 }
 .local-agenda-list a {
@@ -3515,7 +3515,7 @@ html[data-session='inactive'] .app-body {
 .academic-v2-summary p {
   max-width: 65ch;
   font-size: 0.875rem;
-  color: #665a54;
+  color: var(--n-600);
   margin: 0.6rem 0;
 }
 .academic-v2-summary .local-task-rows a {

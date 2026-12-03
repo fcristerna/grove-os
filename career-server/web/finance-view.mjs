@@ -1,3 +1,4 @@
+import { carteraChart } from './section-charts.mjs';
 import { snapshotForm, markFormSaved } from './form-continuity.mjs';
 import { loadingState, collapseFilters } from './ui-helpers.mjs';
 import {
@@ -606,9 +607,10 @@ export function createFinance({
     );
     const nothing =
       page.total === 0 && !route.cursor && !route.q && !route.currency && !route.direction;
+    const summary = totals(dashboard);
     root.append(
       ...compact(
-        totals(dashboard),
+        summary,
         filterTools(route, { bare: nothing }),
         page.items.length
           ? rows(page)
@@ -632,6 +634,8 @@ export function createFinance({
         notice(),
       ),
     );
+    if (summary && !route.q && !route.currency && !route.direction && !route.cursor)
+      void carteraChart(summary, { api, day: today() });
     sync();
     focus(wantFocus);
   }

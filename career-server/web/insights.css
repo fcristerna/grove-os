@@ -1,15 +1,15 @@
-/* Visual home. Palette validated (light surface #fffdfb): planned #3a6ea5,
-   due #951c2e pass lightness band, chroma floor, CVD and contrast checks. */
+/* Visual home. Palette validated (light surface var(--n-0)): planned var(--data-planned),
+   due var(--data-due) pass lightness band, chroma floor, CVD and contrast checks. */
 .home-desk {
-  --viz-planned: #3a6ea5;
-  --viz-due: #951c2e;
-  --viz-track: #f0e3e2;
-  --viz-muted: #b3aaa5;
-  --viz-grid: #e4ddd8;
-  --viz-surface: #fffdfb;
-  --viz-panel: #faf7f5;
-  --viz-ink: #282529;
-  --viz-quiet: #625c66;
+  --viz-planned: var(--data-planned);
+  --viz-due: var(--data-due);
+  --viz-track: var(--n-150);
+  --viz-muted: var(--n-400);
+  --viz-grid: var(--n-200);
+  --viz-surface: var(--n-0);
+  --viz-panel: var(--n-50);
+  --viz-ink: var(--n-800);
+  --viz-quiet: var(--n-600);
 }
 
 /* Blocks: heading, body, then source and update time. */
@@ -82,11 +82,11 @@
   vertical-align: 0.02em;
 }
 .dash-failed {
-  background: #fbf1f0;
-  border: 1px solid #e3c4c1;
+  background: var(--critical-wash);
+  border: 1px solid var(--critical-line);
 }
 .dash-failed strong {
-  color: #7a1626;
+  color: var(--critical);
 }
 .dash-failed strong::before {
   content: '!';
@@ -96,8 +96,8 @@
   height: 1.1rem;
   margin-right: 0.45rem;
   border-radius: 50%;
-  background: #7a1626;
-  color: #fff;
+  background: var(--critical);
+  color: var(--n-0);
   font-size: 0.72rem;
   font-weight: 700;
   vertical-align: 0.08em;
@@ -138,8 +138,8 @@
   text-decoration: none;
 }
 .dash-stat:hover {
-  border-color: #c9b5b8;
-  background: #fff;
+  border-color: var(--n-300);
+  background: var(--n-0);
 }
 .dash-stat:focus-visible {
   outline: 2px solid var(--home-wine);
@@ -175,7 +175,7 @@
   gap: 0.3rem;
   font-size: 0.76rem;
   font-weight: 600;
-  color: #7a1626;
+  color: var(--critical);
 }
 .dash-flag::before {
   content: '';
@@ -236,7 +236,7 @@
 }
 .dash-key[data-series='track'] {
   background: var(--viz-track);
-  box-shadow: inset 0 0 0 1px #dcc4c2;
+  box-shadow: inset 0 0 0 1px var(--accent-line);
 }
 .dash-scale {
   margin-left: auto;
@@ -269,7 +269,7 @@
   overflow: visible;
 }
 .dash-baseline {
-  stroke: #cfc6c1;
+  stroke: var(--n-300);
   stroke-width: 1;
 }
 .dash-mark-planned {
@@ -293,8 +293,8 @@
   min-width: 9rem;
   padding: 0.5rem 0.65rem;
   border-radius: 8px;
-  background: #282529;
-  color: #fff;
+  background: var(--n-800);
+  color: var(--n-0);
   font-size: 0.8rem;
   line-height: 1.3;
   box-shadow: 0 6px 20px rgb(40 37 41 / 0.22);
@@ -312,7 +312,7 @@
   font-variant-numeric: tabular-nums;
 }
 .dash-tooltip-row span {
-  color: #e6e0e3;
+  color: var(--n-200);
 }
 .dash-tooltip .dash-key {
   width: 0.85rem;
@@ -320,10 +320,10 @@
   border-radius: 1px;
 }
 .dash-tooltip .dash-key[data-series='planned'] {
-  background: #8fb3dc;
+  background: var(--data-planned-on-dark);
 }
 .dash-tooltip .dash-key[data-series='due'] {
-  background: #e58b97;
+  background: var(--data-due-on-dark);
 }
 
 /* Meters and meter lists. */
@@ -500,7 +500,7 @@
   height: 14px;
   display: flex;
   align-items: center;
-  border-left: 1px solid #cfc6c1;
+  border-left: 1px solid var(--n-300);
 }
 .dash-bar {
   display: block;
