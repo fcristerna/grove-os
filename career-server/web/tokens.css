@@ -92,8 +92,8 @@
     sheet's steps brought to a dense app; tracking tightens as size grows. */
   --font-display: 'Zalando Sans', system-ui, sans-serif;
   --font-text: 'Zalando Sans', system-ui, sans-serif;
-  /* The wordmark of Grove OS keeps its own face: it is identity, and it changes only on purpose. */
-  --font-brand: Fraunces, Georgia, serif;
+  /* The wordmark is identity: it changes only on purpose. It moved from Fraunces on 2 Dec 2026. */
+  --font-brand: 'Zalando Sans', system-ui, sans-serif;
   --font-mono: 'Zalando Sans', system-ui, sans-serif;
   --stretch-title: 125%;
   --stretch-text: 100%;

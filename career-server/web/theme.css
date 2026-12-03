@@ -999,11 +999,14 @@
 :root:root :is(strong, b) {
   font-weight: var(--w-semibold);
 }
-/* The wordmark keeps its own face. */
+/* The wordmark, in the same face as everything else (2 Dec 2026). */
 :root:root .wordmark,
 :root:root .brand-link .wordmark {
   font-family: var(--font-brand);
-  font-stretch: normal;
+  font-stretch: var(--stretch-text);
+  font-weight: var(--w-semibold);
+  font-size: 1.36rem;
+  letter-spacing: -0.035em;
 }
 /* Main title of each view, at one scale. */
 html:root:root .app-body #main-title {
