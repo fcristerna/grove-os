@@ -817,10 +817,10 @@
 }
 :root:root .dash-stat > .dash-stat-value {
   grid-area: value;
-  font-size: 56px;
+  font-size: 54px;
   line-height: 56px;
-  font-weight: var(--w-medium);
-  letter-spacing: -0.045em;
+  font-weight: var(--w-semibold);
+  letter-spacing: -0.04em;
 }
 :root:root .dash-stat > .dash-stat-label {
   grid-area: label;
@@ -981,18 +981,15 @@
 /* ---------- Type system across the eight sections ---------- */
 :root:root body {
   font-synthesis: none;
-  font-stretch: var(--stretch-text);
 }
 :root:root :is(h1, h2, .ops-empty h2, .workspace-empty h2) {
   font-family: var(--font-display);
-  font-stretch: var(--stretch-title);
-  font-weight: var(--w-medium);
+  font-weight: var(--w-semibold);
   letter-spacing: var(--track-title);
   color: var(--ink);
 }
 :root:root h3 {
   font-family: var(--font-text);
-  font-stretch: var(--stretch-text);
   font-weight: var(--w-semibold);
   letter-spacing: 0;
 }
@@ -1003,7 +1000,6 @@
 :root:root .wordmark,
 :root:root .brand-link .wordmark {
   font-family: var(--font-brand);
-  font-stretch: var(--stretch-text);
   font-weight: var(--w-semibold);
   font-size: 1.36rem;
   letter-spacing: -0.035em;
@@ -1011,9 +1007,8 @@
 /* Main title of each view, at one scale. */
 html:root:root .app-body #main-title {
   font-family: var(--font-display);
-  font-stretch: var(--stretch-title);
-  font-weight: var(--w-medium);
-  letter-spacing: -0.02em;
+  font-weight: var(--w-semibold);
+  letter-spacing: -0.025em;
   line-height: 1.1;
 }
 html:root:root .app-body :is(.workspace-heading, .ops-heading) #main-title {
@@ -1021,25 +1016,12 @@ html:root:root .app-body :is(.workspace-heading, .ops-heading) #main-title {
 }
 :root:root :is(.workspace-heading h1, .ops-heading h1, #main-title) {
   font-family: var(--font-display);
-  font-stretch: var(--stretch-title);
-  font-weight: var(--w-medium);
-  letter-spacing: -0.02em;
+  font-weight: var(--w-semibold);
+  letter-spacing: -0.025em;
   line-height: 1.1;
 }
 :root:root :is(.workspace-heading, .ops-heading) h1 {
   font-size: clamp(28px, 3vw, 36px);
-}
-/* Figures: wide, as the sheet sets large numbers. */
-:root:root
-  :is(
-    .dash-stat-value,
-    .dash-next-amount,
-    .dash-summary strong,
-    .ds-rhythm-summary strong,
-    .home-week-number,
-    .ops-money-totals strong
-  ) {
-  font-stretch: var(--stretch-title);
 }
 :root:root
   :is(
@@ -1049,11 +1031,7 @@ html:root:root .app-body :is(.workspace-heading, .ops-heading) #main-title {
     .home-desk :is(.home-week, .workspace-project-focus) .workspace-section-head h2,
     .home-desk .workspace-now .workspace-focal-title
   ) {
-  font-stretch: var(--stretch-title);
-  font-weight: var(--w-medium);
-}
-:root:root .workspace-focal-title {
-  font-stretch: var(--stretch-title);
+  font-weight: var(--w-semibold);
 }
 
 /* Buttons: the landing's pill. Fields 8, surfaces 12. */
@@ -1083,8 +1061,8 @@ html:root:root .app-body :is(.workspace-heading, .ops-heading) #main-title {
   padding: 0 20px;
 }
 
-/* Zalando draws its tabular figures with a slashed zero and a wide space, so every figure
-   uses the proportional set: cleaner amounts and dates, at the cost of exact columns. */
+/* Figures in lists, dates and tables line up: Onest draws tabular digits with a normal space.
+   Large figures that stand alone keep their natural width. */
 :root:root
   :is(
     .task-dates,
@@ -1093,8 +1071,6 @@ html:root:root .app-body :is(.workspace-heading, .ops-heading) #main-title {
     .study-date-stamp,
     .ui-home-stamp time,
     .private-career-row-meta time,
-    .dash-next-amount,
-    .ops-money-totals strong,
     .wallet-money,
     .ops-record-amount strong,
     .dash-month-head strong,
@@ -1102,16 +1078,24 @@ html:root:root .app-body :is(.workspace-heading, .ops-heading) #main-title {
     .dash-meter-figure strong,
     .dash-table,
     .dash-table td,
-    .home-week-number,
-    .dash-stat-value,
     .dash-bar-value,
-    .dash-summary strong,
-    .ds-rhythm-summary strong,
     .dash-tooltip-row strong,
     .study-days,
     .ops-money-totals-compact strong,
     .count,
     .event-seq
+  ) {
+  font-variant-numeric: tabular-nums;
+}
+:root:root
+  :is(
+    .dash-next-amount,
+    .home-week-number,
+    .dash-stat-value,
+    .dash-summary strong,
+    .ds-rhythm-summary strong,
+    .ops-money-totals strong,
+    .ds-load-number
   ) {
   font-variant-numeric: proportional-nums;
 }
@@ -1225,8 +1209,7 @@ html:root:root .app-body :is(.workspace-heading, .ops-heading) #main-title {
   font-weight: var(--w-semibold);
 }
 :root:root .ds-load-number {
-  font: var(--w-medium) 18px/24px var(--font-display);
-  font-stretch: var(--stretch-title);
+  font: var(--w-semibold) 18px/24px var(--font-display);
   color: var(--ink);
 }
 :root:root .ds-load-day .dash-day-columns {

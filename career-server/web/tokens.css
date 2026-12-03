@@ -86,17 +86,14 @@
   --heat-3: var(--n-600);
   --heat-4: var(--n-800);
 
-  /* Type (landing sheet, 1 Dec 2026): Zalando Sans for everything, SIL OFL 1.1, served
-    from this computer. Hierarchy comes from width and size, not color: titles at 125 %
-    width and 500, text at 100 % and 400, emphasis and figures at 600. Sizes are the
-    sheet's steps brought to a dense app; tracking tightens as size grows. */
-  --font-display: 'Zalando Sans', system-ui, sans-serif;
-  --font-text: 'Zalando Sans', system-ui, sans-serif;
-  /* The wordmark is identity: it changes only on purpose. It moved from Fraunces on 2 Dec 2026. */
-  --font-brand: 'Zalando Sans', system-ui, sans-serif;
-  --font-mono: 'Zalando Sans', system-ui, sans-serif;
-  --stretch-title: 125%;
-  --stretch-text: 100%;
+  /* Type (3 Dec 2026): Onest for everything, SIL OFL 1.1, the original file served
+    from this computer. It has no width axis: hierarchy comes from size and weight, with
+    titles and figures at 600 and text at 400. Tracking tightens as size grows. */
+  --font-display: Onest, system-ui, sans-serif;
+  --font-text: Onest, system-ui, sans-serif;
+  /* The wordmark is identity: it changes only on purpose. It stays in Zalando Sans until I decide. */
+  --font-brand: 'Zalando Sans', Onest, system-ui, sans-serif;
+  --font-mono: Onest, system-ui, sans-serif;
   --t-caption: 12.5px;
   --l-caption: 18px;
   --t-footnote: 13.5px;
@@ -114,7 +111,7 @@
   --t-display: clamp(36px, 3.6vw, 48px);
   --l-display: 1.05;
   --track-display: -0.025em;
-  --track-title: -0.015em;
+  --track-title: -0.02em;
   --track-body: 0;
   --track-caption: 0;
   --w-regular: 400;
@@ -153,6 +150,13 @@
   src: url('fonts/zalandosans.ttf') format('truetype');
   font-weight: 200 900;
   font-stretch: 75% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Onest;
+  src: url('fonts/onest.ttf') format('truetype');
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }

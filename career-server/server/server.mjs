@@ -173,6 +173,7 @@ assets.set('/fonts/fraunces.woff2', ['fonts/fraunces.woff2', 'font/woff2']);
 assets.set('/fonts/geist-sans.woff2', ['fonts/geist-sans.woff2', 'font/woff2']);
 assets.set('/fonts/schibstedgrotesk.woff2', ['fonts/schibstedgrotesk.woff2', 'font/woff2']);
 assets.set('/fonts/splinesansmono.woff2', ['fonts/splinesansmono.woff2', 'font/woff2']);
+assets.set('/fonts/onest.ttf', ['fonts/onest.ttf', 'font/ttf']);
 assets.set('/fonts/zalandosans.ttf', ['fonts/zalandosans.ttf', 'font/ttf']);
 assets.set('/icons/briefcase-business.svg', ['icons/briefcase-business.svg', 'image/svg+xml']);
 assets.set('/icons/calendar-days.svg', ['icons/calendar-days.svg', 'image/svg+xml']);
