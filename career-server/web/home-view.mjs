@@ -249,6 +249,7 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
             ),
           ),
           pulse,
+          todayEvents,
           projects,
           aside,
           sourcesRow,

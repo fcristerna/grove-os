@@ -220,10 +220,9 @@ export function mountWorkspaceHome({
       )
     : null;
   // Overdue work shares the row with Continuar; today's list is the day panel of the week.
-  // Today's calendar events lead the side column, above the overdue tasks.
-  if (context || todayEvents) {
+  if (context) {
     main.classList.add('ui-with-today');
-    main.append(E('div', { class: 'dash-side' }, todayEvents, context));
+    main.append(E('div', { class: 'dash-side' }, context));
   }
   const days = Array.from({ length: 7 }, (_, i) => plusDays(start, i));
   const week = E(
@@ -516,11 +515,13 @@ export function mountWorkspaceHome({
       button('Actualizar', onRefresh, 'workspace-refresh'),
     ),
   );
+  // Today's calendar events, one line under the numbers.
   const root = E(
     'div',
     { class: 'workspace workspace-home home-desk', 'data-workspace-view': 'home' },
     header,
     pulse,
+    todayEvents,
     E('div', { class: 'workspace-home-grid' }, main),
     E(
       'div',

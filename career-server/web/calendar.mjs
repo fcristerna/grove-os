@@ -300,7 +300,13 @@ export function calendarInfo(calendar) {
   return names ? 'Conectado: ' + names + '.' : 'Conectado; aún sin consultar.';
 }
 
-// Inicio: today's events, in the side column. Nothing when there is nothing to say.
+// When an event of today starts, for the one line in Inicio: "10:00 a.m." or "Todo el día".
+export function startText(event) {
+  return event.allDay ? 'Todo el día' : hold(clock.format(asDate(event.start)));
+}
+
+// Inicio: one line under the numbers with today's events, where it is seen on opening.
+// Nothing when no calendar is connected, or when today is free and nothing failed.
 export function todayBlock({ E, calendar, today, link, now = new Date() }) {
   if (!connected(calendar)) return null;
   const list = eventsByDay(calendar, today, today).get(today) ?? [];
@@ -310,36 +316,33 @@ export function todayBlock({ E, calendar, today, link, now = new Date() }) {
     more = list.length - shown.length;
   const href = '#/agenda?date=' + today + '&view=day';
   return E(
-    'aside',
-    { class: 'workspace-home-context cal-today', 'aria-labelledby': 'cal-today-title' },
-    E(
-      'section',
-      {},
-      E(
-        'div',
-        { class: 'workspace-section-head' },
-        E('h2', { id: 'cal-today-title' }, 'En tu calendario'),
-        link(more > 0 ? 'Ver los ' + list.length : 'Ver el día', href, 'workspace-text-link'),
-      ),
-      shown.length
-        ? E(
-            'ul',
-            { class: 'cal-today-list' },
-            ...shown.map((event) =>
-              E(
-                'li',
-                { 'data-calendar-event': '' },
-                E('span', { class: 'cal-event-time' }, timeText(event)),
-                E('span', { class: 'cal-event-title' }, event.title),
-              ),
+    'section',
+    { class: 'cal-today cal-strip', 'aria-labelledby': 'cal-today-title' },
+    E('h2', { id: 'cal-today-title' }, 'En tu calendario hoy'),
+    shown.length
+      ? E(
+          'ul',
+          {},
+          ...shown.map((event) =>
+            E(
+              'li',
+              { 'data-calendar-event': '' },
+              E('span', { class: 'cal-event-time' }, startText(event)),
+              E('span', { class: 'cal-event-title' }, event.title),
             ),
-          )
-        : null,
-      // An empty day is said only when some events were read; otherwise the tag alone tells what happened.
-      shown.length || !s.fetchedAt
-        ? null
-        : E('p', { class: 'cal-empty' }, 'No hay eventos hoy, según lo último que se leyó.'),
-      problemsLine(E, s.problems),
+          ),
+        )
+      : null,
+    // An empty day is said only when some events were read; otherwise the tag alone tells what happened.
+    shown.length || !s.fetchedAt
+      ? null
+      : E('p', { class: 'cal-empty' }, 'No hay eventos hoy, según lo último que se leyó.'),
+    // «Ver el día» is taken by Continuar, which opens the tasks; this one opens Agenda.
+    link(
+      more > 0 ? 'Ver los ' + list.length + ' en Agenda' : 'Ver en Agenda',
+      href,
+      'workspace-text-link',
     ),
+    problemsLine(E, s.problems),
   );
 }

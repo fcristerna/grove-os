@@ -1,6 +1,6 @@
 /* Tu calendario. Events of my Google calendar in Agenda and Inicio, in the
    "Hoja" tokens. An event is not a record of this space: it is not a link, it has
-   no actions, and its time leads the line. Problems reuse the exchange-rate tags (exchange-rates.css): amber
+   no actions, and its time leads the line. Inicio shows today's in one line. Problems reuse the exchange-rate tags (exchange-rates.css): amber
    filled is "old", red outlined is "failed", a plain outline is "not read yet".
    Nothing here moves. */
 
@@ -63,46 +63,69 @@
   font-weight: var(--w-medium);
 }
 
-/* Inicio: "En tu calendario" leads the side column, drawn like "Vencidos". */
-:root:root .home-desk .cal-today h2 {
-  font: var(--w-semibold) var(--t-title-3)/var(--l-title-3) var(--font-display);
-  letter-spacing: var(--track-title);
-  color: var(--ink);
-}
-:root:root .home-desk .cal-today h2 {
-  margin: 0;
-}
-:root:root .home-desk .cal-today .workspace-section-head {
-  align-items: baseline;
-  padding-bottom: var(--s-3);
+/* Inicio: one line under the numbers, closing their band. The label, today's events (start
+   time, then the title) and the link to Agenda share the first row; the events wrap inside
+   their own column, so the link never drops alone. Tags go under the events, or in their
+   place when nothing was read. */
+:root:root .home-desk .dash-block--pulse:has(+ .cal-strip) {
   margin-bottom: 0;
-  border-bottom: 1px solid var(--n-800);
 }
-:root:root .home-desk .cal-today + .workspace-home-context {
-  margin-top: var(--s-8, 32px);
+:root:root .home-desk .cal-strip {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  column-gap: var(--s-6, 24px);
+  align-items: baseline;
+  padding: var(--s-4, 16px) 0;
+  margin: 0 0 var(--ds-gap, 40px);
+  border-bottom: 1px solid var(--line);
 }
-:root:root .cal-today-list {
+:root:root .home-desk .cal-strip > * {
+  grid-column: 2;
+}
+:root:root .home-desk .cal-strip > h2 {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  font: var(--w-semibold) 14px/22px var(--font-text);
+  color: var(--ink);
+  letter-spacing: 0;
+}
+:root:root .home-desk .cal-strip > a {
+  grid-column: 3;
+  grid-row: 1;
+  white-space: nowrap;
+}
+:root:root .cal-strip ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px var(--s-6, 24px);
+  min-width: 0;
   list-style: none;
   margin: 0;
   padding: 0;
 }
-:root:root .cal-today-list li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
-  padding: var(--s-3) 0;
-  border-top: 1px solid var(--line);
+:root:root .cal-strip li {
+  display: flex;
+  gap: var(--s-2, 8px);
+  align-items: baseline;
+  min-width: 0;
 }
-:root:root .cal-today-list li:first-child {
-  border-top: 0;
+:root:root .cal-strip .cal-event-time {
+  white-space: nowrap;
 }
-:root:root .cal-today-list .cal-event-title {
+:root:root .cal-strip .cal-event-title {
   font-weight: var(--w-medium);
 }
-:root:root .cal-today .cal-empty {
-  margin: var(--s-3) 0 0;
-  font: var(--w-regular) 13px/20px var(--font-text);
+:root:root .cal-strip .cal-empty {
+  margin: 0;
+  font: var(--w-regular) 13px/22px var(--font-text);
   color: var(--ink-2);
+}
+:root:root .cal-strip > .cal-problems {
+  margin: 0;
+}
+:root:root .cal-strip > :is(ul, .cal-empty) + .cal-problems {
+  margin-top: 6px;
 }
 
 /* Phone: the time sits above the title, so a long title keeps its width. */
@@ -112,5 +135,27 @@
   }
   :root:root [data-day-view='agenda'] .ops-agenda-day li.cal-event {
     row-gap: 0;
+  }
+  /* Inicio: one column; one event per line, the titles lined up after the time; the link last. */
+  :root:root .home-desk .cal-strip {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s-2, 8px);
+  }
+  :root:root .home-desk .cal-strip > *,
+  :root:root .home-desk .cal-strip > :is(h2, a) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  :root:root .home-desk .cal-strip > a {
+    order: 1;
+  }
+  :root:root .cal-strip > :is(ul, .cal-empty) + .cal-problems {
+    margin-top: 0;
+  }
+  :root:root .cal-strip ul {
+    flex-direction: column;
+  }
+  :root:root .cal-strip .cal-event-time {
+    flex: 0 0 5.5rem;
   }
 }

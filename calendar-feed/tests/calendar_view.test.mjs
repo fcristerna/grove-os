@@ -341,7 +341,7 @@ test('an Agenda event is not a link and names its calendar only when there are s
   ]);
 });
 
-test('Inicio shows today only, at most five, and nothing when there is nothing to say', () => {
+test('Inicio shows today in one line: start times, at most five, nothing when there is nothing to say', () => {
   const day = '2026-12-03',
     events = [
       ev('Cumpleaños', day, '2026-12-04', true),
@@ -363,21 +363,27 @@ test('Inicio shows today only, at most five, and nothing when there is nothing t
     null,
   );
   const block = todayBlock({ E, calendar: answer(undefined, events), today: day, link, now });
-  assert.equal(find(block, (n) => n.tag === 'h2').map(text)[0], 'En tu calendario');
+  assert.equal(block.tag, 'section');
+  assert.equal(find(block, (n) => n.tag === 'h2').map(text)[0], 'En tu calendario hoy');
+  // Only the start: the line stays short. The end is in Agenda.
   assert.deepEqual(find(block, (n) => n.tag === 'li').map(text), [
     'Todo el díaCumpleaños',
-    '10:00–10:45\u00a0a.m.Llamada',
+    '10:00\u00a0a.m.Llamada',
   ]);
   assert.deepEqual(
+    block.children.map((n) => n.tag),
+    ['h2', 'ul', 'a'],
+  );
+  assert.deepEqual(
     find(block, (n) => n.tag === 'a').map((n) => [text(n), n.attrs.href]),
-    [['Ver el día', '#/agenda?date=2026-12-03&view=day']],
+    [['Ver en Agenda', '#/agenda?date=2026-12-03&view=day']],
   );
   const many = Array.from({ length: 7 }, (_, i) =>
     ev('E' + i, day + 'T1' + i + ':00', day + 'T1' + i + ':30'),
   );
   const full = todayBlock({ E, calendar: answer(undefined, many), today: day, link, now });
   assert.equal(find(full, (n) => n.tag === 'li').length, 5);
-  assert.equal(text(find(full, (n) => n.tag === 'a')[0]), 'Ver los 7');
+  assert.equal(text(find(full, (n) => n.tag === 'a')[0]), 'Ver los 7 en Agenda');
   // No events today but a problem: say both, so an empty day is not mistaken for a free one.
   const stale = todayBlock({
     E,
@@ -388,7 +394,7 @@ test('Inicio shows today only, at most five, and nothing when there is nothing t
   });
   assert.match(
     text(stale),
-    /No hay eventos hoy, según lo último que se leyó\.No se pudo actualizar$/,
+    /^En tu calendario hoyNo hay eventos hoy, según lo último que se leyó\.Ver en AgendaNo se pudo actualizar$/,
   );
   // Nothing read at all: no empty-day sentence, only what happened.
   assert.doesNotMatch(
