@@ -42,6 +42,9 @@ COMMANDS = frozenset(
 )
 # Run without the controller: it starts only the separate fetch program.
 REFRESH = 'refresh_rates'
+# The calendar accesses also run without the controller. Connecting reads the
+# address from the Terminal, never from an argument, so it is not in any process list.
+CALENDAR = frozenset(('connect_calendar', 'refresh_calendar', 'disconnect_calendar'))
 ENV = {'PATH': '/usr/bin:/bin', 'LANG': 'C', 'TZ': 'UTC'}
 REQUIRED = (
     'demos/os-lab/control/launcher.py',
@@ -58,6 +61,8 @@ REQUIRED = (
     'demos/os-lab/control/controller_liveness.mjs',
     'demos/os-lab/control/exchange_rates.py',
     'demos/os-lab/exchange-rates/fetch_rates.py',
+    'demos/os-lab/control/calendar_feed.py',
+    'demos/os-lab/calendar-feed/fetch_calendar.py',
     'demos/os-lab/control/career_reader.py',
     'demos/os-lab/control/backup_attempt.py',
     'demos/os-lab/control/backup_media.py',
@@ -681,6 +686,9 @@ class Controller:
         import exchange_rates
 
         self.rates = exchange_rates.Background(CODE)
+        import calendar_feed
+
+        self.calendar = calendar_feed.Background(CODE)
         self.id = uuid.uuid4().hex
         self.servers = {}
         self.browsers = {}
@@ -808,6 +816,9 @@ class Controller:
             self.seal.verify_executable(BRAVE)
             # The price is asked for in the background: no internet never delays opening.
             self.rates.start()
+            # My calendar only when my own space opens; the examples have invented events.
+            if realm == 'owner':
+                self.calendar.start()
             browser = self.browsers.get(realm)
             if (
                 not renew
@@ -1021,6 +1032,8 @@ class Controller:
         failures = self.stop_all_realms()
         if not self.rates.stop():
             failures.append('exchange_rates_running')
+        if not self.calendar.stop():
+            failures.append('calendar_running')
         if self.listener is not None:
             self.listener.close()
         for descriptor in (self.wake_read, self.wake_write):
@@ -1128,9 +1141,90 @@ def refresh_rates(seal):
     return result
 
 
+def answer(prompt, limit):
+    """One line typed in the Terminal; hidden when it is a key. Empty without a Terminal."""
+    import getpass
+
+    try:
+        if sys.stdin.isatty():
+            return getpass.getpass(prompt) if limit > 64 else input(prompt)
+        return sys.stdin.readline(limit + 1)[: limit + 1]
+    except (EOFError, KeyboardInterrupt, OSError):
+        return ''
+
+
+def calendar_access(command, seal):
+    modules_after_seal(seal)
+    import calendar_feed
+
+    if present(DATA) is None:
+        return {'status': 'error', 'code': 'data_missing'}
+    say = lambda text: print(text, file=sys.stderr, flush=True)
+    try:
+        if command == 'disconnect_calendar':
+            sure = (
+                answer(
+                    'Se olvidarán las direcciones y los eventos guardados aquí. Tu calendario en Google no cambia.\n'
+                    'Escribe sí para desconectar: ',
+                    16,
+                )
+                .strip()
+                .lower()
+            )
+            if sure not in ('sí', 'si'):
+                say('No se desconectó nada.')
+                return {'status': 'cancelled'}
+            result = calendar_feed.disconnect()
+            say(
+                'Calendarios desconectados.'
+                if result['status'] == 'disconnected'
+                else 'No había calendarios conectados.'
+            )
+            return result
+        if command == 'connect_calendar':
+            say(
+                'En Google Calendar, en la computadora: Configuración → tu calendario → «Integrar el calendario» → '
+                '«Dirección secreta en formato iCal». Cópiala y pégala aquí.'
+            )
+            text = answer('Dirección (no se verá al pegarla): ', 1024)
+            result = calendar_feed.connect(text)
+            text = None
+            if result['status'] == 'error':
+                say(
+                    {
+                        'calendar_address_refused': 'Eso no parece una dirección de un calendario de Google. No se guardó nada.',
+                        'calendar_limit': 'Ya hay 5 calendarios conectados. No se guardó nada.',
+                    }.get(result['code'], 'No se guardó nada.')
+                )
+                return result
+            if result['status'] == 'busy':
+                say(
+                    'Se estaba consultando el calendario. Espera unos segundos y vuelve a intentarlo.'
+                )
+                return result
+            say(
+                'Ese calendario ya estaba conectado.'
+                if result['status'] == 'already_connected'
+                else 'Dirección guardada en esta Mac.'
+            )
+        say('Consultando tu calendario...')
+        fetched, summary = calendar_feed.refresh(CODE)
+        say(summary)
+        if fetched['status'] == 'busy':
+            say('Ya se estaba consultando. Espera unos segundos y vuelve a intentarlo.')
+        return {
+            **fetched,
+            **({'connected': result['status']} if command == 'connect_calendar' else {}),
+        }
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        return reported_error(error, 'calendar_failed')
+
+
 def execute(command, seal, attempt_id=None):
     if command == REFRESH:
         return refresh_rates(seal)
+    if command in CALENDAR:
+        return calendar_access(command, seal)
     if command in ('backup', 'backup_status'):
         modules_after_seal(seal)
         import backup_attempt
@@ -1184,7 +1278,7 @@ def execute(command, seal, attempt_id=None):
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     require(
-        (len(argv) == 1 and argv[0] in COMMANDS | {'start', 'backup_status', REFRESH})
+        (len(argv) == 1 and argv[0] in COMMANDS | {'start', 'backup_status', REFRESH} | CALENDAR)
         or (
             len(argv) == 2
             and argv[0] in ('backup', 'backup_status')

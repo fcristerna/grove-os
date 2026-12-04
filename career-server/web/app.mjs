@@ -5,6 +5,7 @@ import { createDay } from './day-view.mjs';
 import { createCareer, readCareerApplications } from './career-view.mjs';
 import { createHome } from './home-view.mjs';
 import { createAreas } from './areas-view.mjs';
+import { readCalendar, calendarInfo } from './calendar.mjs';
 
 // Consume the one-time activation capability before any network or asynchronous work.
 const activation = location.hash.match(/^#activate=([A-Za-z0-9_-]{43})$/);
@@ -222,6 +223,7 @@ async function openExamples() {
 async function information({ focusTitle = false } = {}) {
   const at = generation,
     request = routeSerial;
+  const calendarRead = readCalendar(api).catch(() => null);
   const root = el(
     'div',
     { class: 'workspace app-information' },
@@ -246,6 +248,15 @@ async function information({ focusTitle = false } = {}) {
       el('h2', {}, 'Tipo de cambio'),
       p(
         'Cartera estima en pesos lo que tienes en dólares o euros, con el precio de referencia del Banco de México (Banxico, el FIX) y del Banco Central Europeo (BCE). Tu banco cobra otro precio. Un programa aparte lo pide al abrir Grove OS; la app no se conecta a internet.',
+      ),
+    ),
+    el(
+      'section',
+      { class: 'app-section', 'data-calendar-source': '' },
+      el('h2', {}, 'Tu calendario'),
+      p('Comprobando…', 'cal-info-state'),
+      p(
+        'Agenda e Inicio muestran los eventos de tu Google Calendar, solo para verlos. Para conectarlo, usa el acceso «Conectar calendario» y pega la «Dirección secreta en formato iCal». Un programa aparte los trae al abrir Grove OS; la app no se conecta a internet.',
       ),
     ),
     el(
@@ -286,6 +297,11 @@ async function information({ focusTitle = false } = {}) {
     );
   content.replaceChildren(root);
   if (focusTitle) root.querySelector('#main-title').focus();
+  void calendarRead.then((value) => {
+    if (generation === at && routeSerial === request)
+      root.querySelector('[data-calendar-source] .cal-info-state').textContent =
+        calendarInfo(value);
+  });
   try {
     const value = await readCareerApplications(api);
     if (generation !== at || routeSerial !== request) return;

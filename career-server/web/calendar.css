@@ -1,0 +1,116 @@
+/* Tu calendario. Events of my Google calendar in Agenda and Inicio, in the
+   "Hoja" tokens. An event is not a record of this space: it is not a link, it has
+   no actions, and its time leads the line. Problems reuse the exchange-rate tags (exchange-rates.css): amber
+   filled is "old", red outlined is "failed", a plain outline is "not read yet".
+   Nothing here moves. */
+
+/* Agenda: the source line, right above the days (after the week's chart). */
+:root:root .cal-note {
+  margin: var(--s-4, 16px) 0 var(--s-2, 8px);
+}
+:root:root .cal-source,
+:root:root .cal-problems {
+  margin: 0;
+  font: var(--w-regular) 13px/20px var(--font-text);
+  color: var(--ink-2);
+  max-width: 80ch;
+  overflow-wrap: anywhere;
+}
+:root:root .cal-problems {
+  margin-top: 4px;
+  line-height: 22px;
+}
+:root:root .cal-seg {
+  white-space: nowrap;
+}
+:root:root .cal-help {
+  color: var(--ink-2);
+}
+:root:root .rates-tag[data-tag='pending'] {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink-2);
+}
+
+/* Agenda: one event in a day. It keeps the records' two columns: time and title in the
+   first, so every title starts at the same place, and the calendar's name in the second. */
+:root:root .cal-event-main {
+  display: grid;
+  grid-template-columns: 9.25rem minmax(0, 1fr);
+  column-gap: var(--s-3, 12px);
+  align-items: baseline;
+  min-width: 0;
+}
+:root:root .cal-event-time {
+  font: var(--w-medium) 13px/20px var(--font-text);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+:root:root .cal-event-title {
+  font: var(--w-regular) 15px/22px var(--font-text);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+:root:root .cal-event-calendar {
+  font: var(--w-regular) 13px/20px var(--font-text);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* Información: whether a calendar is connected, first, like Career's line. */
+:root:root .cal-info-state {
+  color: var(--ink);
+  font-weight: var(--w-medium);
+}
+
+/* Inicio: "En tu calendario" leads the side column, drawn like "Vencidos". */
+:root:root .home-desk .cal-today h2 {
+  font: var(--w-semibold) var(--t-title-3)/var(--l-title-3) var(--font-display);
+  letter-spacing: var(--track-title);
+  color: var(--ink);
+}
+:root:root .home-desk .cal-today h2 {
+  margin: 0;
+}
+:root:root .home-desk .cal-today .workspace-section-head {
+  align-items: baseline;
+  padding-bottom: var(--s-3);
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--n-800);
+}
+:root:root .home-desk .cal-today + .workspace-home-context {
+  margin-top: var(--s-8, 32px);
+}
+:root:root .cal-today-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+:root:root .cal-today-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding: var(--s-3) 0;
+  border-top: 1px solid var(--line);
+}
+:root:root .cal-today-list li:first-child {
+  border-top: 0;
+}
+:root:root .cal-today-list .cal-event-title {
+  font-weight: var(--w-medium);
+}
+:root:root .cal-today .cal-empty {
+  margin: var(--s-3) 0 0;
+  font: var(--w-regular) 13px/20px var(--font-text);
+  color: var(--ink-2);
+}
+
+/* Phone: the time sits above the title, so a long title keeps its width. */
+@media (max-width: 700px) {
+  :root:root .cal-event-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root:root [data-day-view='agenda'] .ops-agenda-day li.cal-event {
+    row-gap: 0;
+  }
+}

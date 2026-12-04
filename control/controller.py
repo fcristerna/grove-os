@@ -23,6 +23,7 @@ import uuid
 
 import candidate
 import exchange_rates
+import calendar_feed
 
 PYTHON = candidate.PYTHON
 NODE = candidate.NODE
@@ -433,6 +434,9 @@ class Broker:
         # A reference price written by the separate fetch program, checked again here.
         if operation == 'rates.read' and params is None:
             return exchange_rates.read()
+        # Events written by the separate calendar program; the examples realm gets invented ones.
+        if operation == 'calendar.read' and params is None:
+            return calendar_feed.read(realm=self.context['realm'])
         if operation == 'information.read' and params is None:
             return {
                 'status': 200,

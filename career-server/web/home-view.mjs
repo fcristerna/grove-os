@@ -23,6 +23,7 @@ import {
 } from './insights.mjs';
 import { hideTooltip, updatedAt } from './charts.mjs';
 import { readRates } from './exchange-rates.mjs';
+import { readCalendar, todayBlock, CALENDAR_SCHEMA } from './calendar.mjs';
 
 export function createHome({ content, api, epoch, session, el, title, p, link, announce }) {
   let active = false,
@@ -68,6 +69,7 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
       readWorkspaceInsights(api, day),
       readFinanceInsights(api, day),
       readRates(api),
+      readCalendar(api),
     ]);
     const readAt = new Date();
     if (!active || request !== serial || at !== epoch() || hash !== location.hash) return;
@@ -173,6 +175,12 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
       { class: 'dash-sources-row' },
       careerBlock({ ...career, pageAt, realm, onRetry: retry }),
     );
+    // A calendar that could not be read is said, never shown as an empty day.
+    const calendar =
+      results[6].status === 'fulfilled'
+        ? results[6].value
+        : { status: 200, schema: CALENDAR_SCHEMA, state: 'invalid', calendars: [], events: [] };
+    const todayEvents = todayBlock({ E, calendar, today: day, link });
     if (dashboard && contextKnown) {
       const allowed = (task) => {
         const target = taskContext.get(task.id);
@@ -198,6 +206,7 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
         projectsBlock: projects,
         asideBlock: aside,
         sourcesRow,
+        todayEvents,
       });
       const focal = content.querySelector('.workspace-now [data-workspace-record]'),
         context = focal ? taskContext.get(focal.dataset.workspaceRecord) : null;

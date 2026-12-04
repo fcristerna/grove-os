@@ -111,6 +111,7 @@ export function mountWorkspaceHome({
   projectsBlock = null,
   asideBlock = null,
   sourcesRow = null,
+  todayEvents = null,
 }) {
   validateDashboard(value);
   if (weekValue) validatePage(weekValue, 'task');
@@ -219,9 +220,10 @@ export function mountWorkspaceHome({
       )
     : null;
   // Overdue work shares the row with Continuar; today's list is the day panel of the week.
-  if (context) {
+  // Today's calendar events lead the side column, above the overdue tasks.
+  if (context || todayEvents) {
     main.classList.add('ui-with-today');
-    main.append(E('div', { class: 'dash-side' }, context));
+    main.append(E('div', { class: 'dash-side' }, todayEvents, context));
   }
   const days = Array.from({ length: 7 }, (_, i) => plusDays(start, i));
   const week = E(

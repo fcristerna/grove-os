@@ -1,5 +1,12 @@
 import { agendaLoad } from './section-charts.mjs';
 import { loadingState } from './ui-helpers.mjs';
+import {
+  readCalendar,
+  eventsByDay,
+  agendaNote,
+  agendaEvent,
+  CALENDAR_SCHEMA,
+} from './calendar.mjs';
 import { createFinance } from './finance-view.mjs';
 import {
   DAY_SCHEMA,
@@ -572,7 +579,8 @@ export function createDay({ content, api, epoch, el, title, p, link, announce })
       E('div', { class: 'agenda-entry-meta' }, ...labels),
     );
   }
-  function agendaDay(day, items, value, r, incomplete) {
+  // The calendar's events of the day come first; they are not records of this space.
+  function agendaDay(day, items, value, r, incomplete, events = [], calendar = null) {
     const current = day === value.today;
     const outside = r.mode === 'month' && day.slice(0, 7) !== r.date.slice(0, 7);
     const time = E(
@@ -589,8 +597,13 @@ export function createDay({ content, api, epoch, el, title, p, link, announce })
         'data-outside-month': String(outside),
       },
       E('h2', {}, time, current ? E('span', { class: 'agenda-today' }, 'Hoy') : null),
-      items.length
-        ? E('ul', {}, ...items.map((item) => agendaEntry(item, day)))
+      items.length || events.length
+        ? E(
+            'ul',
+            {},
+            ...events.map((event) => agendaEvent({ E, event, calendar })),
+            ...items.map((item) => agendaEntry(item, day)),
+          )
         : E(
             'p',
             { class: 'ops-agenda-empty' },
@@ -598,7 +611,8 @@ export function createDay({ content, api, epoch, el, title, p, link, announce })
           ),
     );
   }
-  function drawAgenda(value, r, wantFocus) {
+  function drawAgenda(value, r, wantFocus, calendar = null) {
+    const events = r.source ? new Map() : eventsByDay(calendar, value.from, value.to);
     const root = frame(
       'Agenda',
       null,
@@ -688,9 +702,11 @@ export function createDay({ content, api, epoch, el, title, p, link, announce })
     const grid = E('div', { class: 'ops-agenda-grid', 'data-agenda-mode': r.mode });
     const empty = [];
     for (let day = value.from; ; day = plusDays(day, 1)) {
-      const items = byDate.get(day) ?? [];
-      const entry = agendaDay(day, items, value, r, incomplete);
-      if (items.length || r.mode === 'day' || day === value.today) grid.append(entry);
+      const items = byDate.get(day) ?? [],
+        dayEvents = events.get(day) ?? [];
+      const entry = agendaDay(day, items, value, r, incomplete, dayEvents, calendar);
+      if (items.length || dayEvents.length || r.mode === 'day' || day === value.today)
+        grid.append(entry);
       else empty.push(entry);
       if (day === value.to) break;
     }
@@ -719,6 +735,9 @@ export function createDay({ content, api, epoch, el, title, p, link, announce })
       const load = agendaLoad(loadDays, value.today);
       if (load) root.append(load);
     }
+    // Where the events come from, right above the days, after the week's chart.
+    const note = r.source ? null : agendaNote({ E, calendar, from: value.from, to: value.to });
+    if (note) root.append(note);
     root.append(grid);
     if (empty.length)
       root.append(
@@ -772,10 +791,21 @@ export function createDay({ content, api, epoch, el, title, p, link, announce })
     try {
       const window =
         r.view === 'agenda' ? dayWindow(r) : { from: today(), to: boundedPlusDays(today(), 7) };
-      const value = await dayRead(api, { view: r.view, today: today(), ...window });
+      const [value, calendar] = await Promise.all([
+        dayRead(api, { view: r.view, today: today(), ...window }),
+        r.view === 'agenda'
+          ? readCalendar(api).catch(() => ({
+              status: 200,
+              schema: CALENDAR_SCHEMA,
+              state: 'invalid',
+              calendars: [],
+              events: [],
+            }))
+          : null,
+      ]);
       if (current())
         r.view === 'agenda'
-          ? drawAgenda(value, r, focusTitle)
+          ? drawAgenda(value, r, focusTitle, calendar)
           : drawAttention(value, r, focusTitle);
     } catch (error) {
       if (!current() || error.status === 401) return;

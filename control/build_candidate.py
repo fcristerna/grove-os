@@ -17,26 +17,35 @@ import candidate
 COORD = candidate.CONTROL
 WORK = Path(__file__).resolve().parents[3]
 APP = candidate.APP
-# Release manifest of the installed v0.23 Lab (sealed 2026-12-03, a83abbb) that this daily release starts from.
-BASE_PIN = 'd80dccc5257f6bf39ea0c88753ec392fdabdb0fbc0e6e8fe23cd7b5216f9dcf4'
+# Release manifest of the installed Diario with v0.23 (sealed 2026-12-03, 6fdbcae) that v0.24 starts from.
+BASE_PIN = '7bdb305fad3a4a706f7acf6b969b6ce83426b6135b75556c5c4d2ebe7e070863'
 PYTHON = candidate.PYTHON
 ENTRY = 'demos/os-lab/control/launcher.py'
-# It adds no file to the v0.23 Lab seal. Build-time tooling stays outside the operator's runtime.
-ADDITIONS = ()
-# Daily accesses only, plus v0.23's «Actualizar tipo de cambio». Examples stay reachable
-# from inside the app, not as a daily access, and generations are a recovery tool run
-# by the launcher CLI.
-# 'close' is composed here: back up both realms, confirm the attempt is complete,
-# then stop. The published receipt (lookup outcome 'complete') is the proof, even if
-# the backup reply was lost. An incomplete backup is reported and the app is closed anyway.
+# Adds the separate calendar program, the app module that starts and reads it, and the
+# page module and style that show the events. Tests and notes stay outside the release.
+ADDITIONS = (
+    'demos/os-lab/calendar-feed/fetch_calendar.py',
+    'demos/os-lab/control/calendar_feed.py',
+    'demos/os-lab/career-server/web/calendar.mjs',
+    'demos/os-lab/career-server/web/calendar.css',
+)
+# This is a lab candidate: the full lab accesses, as in v0.23 Lab, plus the three of the calendar.
+# Its Cerrar only stops; the backup-then-stop close stays a Diario access.
+_L = candidate.LABEL
 WRAPPERS = {
-    'Abrir Grove OS': 'open_owner',
-    'Cerrar Grove OS': 'close',
-    'Respaldar Grove OS': 'backup',
-    'Estado de Grove OS': 'status',
-    'Renovar sesión de Grove OS': 'renew_owner',
-    'Consultar respaldo de Grove OS': 'backup_status',
-    'Actualizar tipo de cambio': 'refresh_rates',
+    'Abrir ' + _L: 'open_owner',
+    'Renovar sesión ' + _L: 'renew_owner',
+    'Probar ' + _L: 'open_examples',
+    'Renovar ejemplos ' + _L: 'renew_examples',
+    'Respaldar ' + _L: 'backup',
+    'Consultar respaldo ' + _L: 'backup_status',
+    'Generaciones ' + _L: 'generations',
+    'Cerrar ' + _L: 'stop',
+    'Estado ' + _L: 'status',
+    'Actualizar tipo de cambio ' + _L: 'refresh_rates',
+    'Conectar calendario ' + _L: 'connect_calendar',
+    'Actualizar calendario ' + _L: 'refresh_calendar',
+    'Desconectar calendario ' + _L: 'disconnect_calendar',
 }
 LOCK = COORD / 'BUILD_INPUTS.json'
 
