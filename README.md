@@ -55,7 +55,8 @@ Brave (local tab) ──HTTP──> Node.js server + web UI (career-server/)
 - **Network:** the app itself never reaches the internet. Only `exchange-rates/` and
   `calendar-feed/` do, each in its own sandbox, and each writes one file that the app reads.
 
-More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and the reasons behind each choice in
+[docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## What changed after using it
 
@@ -63,6 +64,12 @@ Using it every day showed me where it was wrong. The finances screen once had si
 figures competing for attention, and the exchange-rate block felt noisy. I cut it down: what
 I owe and what I am owed are shown apart and never netted, and estimates in pesos drop the
 centavos, because cents on an estimate claim a precision it does not have.
+
+## What is next
+
+I want to use it from my phone as comfortably as from my Mac. The plan is to move it to a small
+private Linux server that only my own devices can reach over WireGuard, with passkey login and
+encrypted backups. It is in progress; the design is in [docs/PHONE_ACCESS.md](docs/PHONE_ACCESS.md).
 
 ## Tests
 
