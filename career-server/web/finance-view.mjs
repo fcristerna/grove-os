@@ -24,6 +24,7 @@ import {
   validateFinanceActionResult,
 } from './day-domain.mjs';
 import { createNavigationContext } from './navigation-context.mjs';
+import { readRates, carteraEstimate } from './exchange-rates.mjs';
 const compact = (...a) => a.filter((v) => v !== null && v !== undefined && v !== false);
 export function createFinance({
   content,
@@ -598,7 +599,7 @@ export function createFinance({
           ),
     );
   }
-  function drawList(page, dashboard, route, wantFocus) {
+  function drawList(page, dashboard, route, wantFocus, rates = null) {
     validateFinancePage(page, 'obligation');
     const root = frame(
       'Cartera',
@@ -608,9 +609,13 @@ export function createFinance({
     const nothing =
       page.total === 0 && !route.cursor && !route.q && !route.currency && !route.direction;
     const summary = totals(dashboard);
+    const whole = !route.q && !route.currency && !route.direction && !route.cursor;
     root.append(
       ...compact(
         summary,
+        summary && whole
+          ? carteraEstimate({ E, dashboard, rates, today: today(), directions })
+          : null,
         filterTools(route, { bare: nothing }),
         page.items.length
           ? rows(page)
@@ -634,8 +639,12 @@ export function createFinance({
         notice(),
       ),
     );
-    if (summary && !route.q && !route.currency && !route.direction && !route.cursor)
-      void carteraChart(summary, { api, day: today() });
+    if (summary && whole)
+      void carteraChart(root.querySelector('[data-exchange-estimate]') ?? summary, {
+        api,
+        day: today(),
+        rates,
+      });
     sync();
     focus(wantFocus);
   }
@@ -1092,7 +1101,7 @@ export function createFinance({
     );
     try {
       if (route.mode === 'list') {
-        const [page, dashboard] = await Promise.all([
+        const [page, dashboard, rates] = await Promise.all([
           financeRead(api, 'read', {
             view: 'obligations',
             limit: 40,
@@ -1100,12 +1109,13 @@ export function createFinance({
             filters: financeFilters(route),
           }),
           financeRead(api, 'read', { view: 'dashboard', today: today() }),
+          readRates(api).catch(() => null),
         ]);
         if (!current()) return;
         validateFinancePage(page, 'obligation');
         validateFinanceDashboard(dashboard);
         if (page.revision !== dashboard.revision) throw changed();
-        drawList(page, dashboard, route, focusTitle);
+        drawList(page, dashboard, route, focusTitle, rates);
         return;
       }
       if (route.mode === 'new') {

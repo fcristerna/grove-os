@@ -40,6 +40,8 @@ CANDIDATE_FILE = 'demos/os-lab/control/candidate.py'
 COMMANDS = frozenset(
     ('open_owner', 'open_examples', 'renew_owner', 'renew_examples', 'status', 'backup', 'stop')
 )
+# Run without the controller: it starts only the separate fetch program.
+REFRESH = 'refresh_rates'
 ENV = {'PATH': '/usr/bin:/bin', 'LANG': 'C', 'TZ': 'UTC'}
 REQUIRED = (
     'demos/os-lab/control/launcher.py',
@@ -54,6 +56,8 @@ REQUIRED = (
     'demos/os-lab/control/migration_policy.py',
     'demos/os-lab/control/controller.py',
     'demos/os-lab/control/controller_liveness.mjs',
+    'demos/os-lab/control/exchange_rates.py',
+    'demos/os-lab/exchange-rates/fetch_rates.py',
     'demos/os-lab/control/career_reader.py',
     'demos/os-lab/control/backup_attempt.py',
     'demos/os-lab/control/backup_media.py',
@@ -674,6 +678,9 @@ class Controller:
                     'preinitialized_store_required',
                 )
         self.browser_class = browser_module.BrowserOrdinary
+        import exchange_rates
+
+        self.rates = exchange_rates.Background(CODE)
         self.id = uuid.uuid4().hex
         self.servers = {}
         self.browsers = {}
@@ -799,6 +806,8 @@ class Controller:
         with self.lock:
             self.seal.verify()
             self.seal.verify_executable(BRAVE)
+            # The price is asked for in the background: no internet never delays opening.
+            self.rates.start()
             browser = self.browsers.get(realm)
             if (
                 not renew
@@ -1010,6 +1019,8 @@ class Controller:
 
     def close(self):
         failures = self.stop_all_realms()
+        if not self.rates.stop():
+            failures.append('exchange_rates_running')
         if self.listener is not None:
             self.listener.close()
         for descriptor in (self.wake_read, self.wake_write):
@@ -1096,7 +1107,30 @@ def start(seal):
         os.close(read_fd)
 
 
+def refresh_rates(seal):
+    modules_after_seal(seal)
+    import exchange_rates
+
+    if present(DATA) is None:
+        return {'status': 'error', 'code': 'data_missing'}
+    print('Consultando el tipo de cambio...', file=sys.stderr, flush=True)
+    try:
+        result, text = exchange_rates.refresh(CODE)
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        return reported_error(error, 'exchange_rates_failed')
+    print(text, file=sys.stderr, flush=True)
+    if result['status'] == 'busy':
+        print(
+            'Ya se estaba consultando. Espera unos segundos y vuelve a intentarlo.',
+            file=sys.stderr,
+            flush=True,
+        )
+    return result
+
+
 def execute(command, seal, attempt_id=None):
+    if command == REFRESH:
+        return refresh_rates(seal)
     if command in ('backup', 'backup_status'):
         modules_after_seal(seal)
         import backup_attempt
@@ -1150,7 +1184,7 @@ def execute(command, seal, attempt_id=None):
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     require(
-        (len(argv) == 1 and argv[0] in COMMANDS | {'start', 'backup_status'})
+        (len(argv) == 1 and argv[0] in COMMANDS | {'start', 'backup_status', REFRESH})
         or (
             len(argv) == 2
             and argv[0] in ('backup', 'backup_status')

@@ -213,6 +213,8 @@ assets.set('/tokens.css', ['tokens.css', 'text/css; charset=utf-8']);
 assets.set('/theme.css', ['theme.css', 'text/css; charset=utf-8']);
 assets.set('/week-charts.mjs', ['week-charts.mjs', 'text/javascript; charset=utf-8']);
 assets.set('/section-charts.mjs', ['section-charts.mjs', 'text/javascript; charset=utf-8']);
+assets.set('/exchange-rates.mjs', ['exchange-rates.mjs', 'text/javascript; charset=utf-8']);
+assets.set('/exchange-rates.css', ['exchange-rates.css', 'text/css; charset=utf-8']);
 assets.set('/ui-helpers.mjs', ['ui-helpers.mjs', 'text/javascript; charset=utf-8']);
 assets.set('/navigation-halo.mjs', ['navigation-halo.mjs', 'text/javascript; charset=utf-8']);
 assets.set('/styles.css', ['styles.css', 'text/css; charset=utf-8']);
@@ -402,6 +404,7 @@ async function main() {
           params = null;
         if (req.method === 'GET' && url === '/api/career/applications') operation = 'career.read';
         else if (req.method === 'GET' && url === '/api/information') operation = 'information.read';
+        else if (req.method === 'GET' && url === '/api/exchange-rates') operation = 'rates.read';
         else if (req.method === 'POST') {
           const body = await jsonBody(req);
           if (url === '/api/workspace/read' || url === '/api/finance-local/read') {

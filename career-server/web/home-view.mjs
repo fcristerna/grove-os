@@ -22,6 +22,7 @@ import {
   areasBlock,
 } from './insights.mjs';
 import { hideTooltip, updatedAt } from './charts.mjs';
+import { readRates } from './exchange-rates.mjs';
 
 export function createHome({ content, api, epoch, session, el, title, p, link, announce }) {
   let active = false,
@@ -66,6 +67,7 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
       readCareerApplications(api),
       readWorkspaceInsights(api, day),
       readFinanceInsights(api, day),
+      readRates(api),
     ]);
     const readAt = new Date();
     if (!active || request !== serial || at !== epoch() || hash !== location.hash) return;
@@ -155,7 +157,8 @@ export function createHome({ content, api, epoch, session, el, title, p, link, a
     const pageAt = readAt;
     const pulse = pulseBlock({ ...insights, pageAt, day, onRetry: retry });
     const projects = projectsBlock({ ...insights, pageAt, onRetry: retry });
-    const cartera = carteraBlock({ ...finance, pageAt, day, onRetry: retry });
+    const rates = results[5].status === 'fulfilled' ? results[5].value : null;
+    const cartera = carteraBlock({ ...finance, pageAt, day, rates, onRetry: retry });
     // Projects follow the week; beside them, consistency and the open load by area.
     const rhythm = rhythmBlock({ ...insights, pageAt, day, onRetry: retry });
     const aside = E(

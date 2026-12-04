@@ -161,7 +161,7 @@ export function agendaLoad(days, today) {
   return host;
 }
 
-export async function carteraChart(anchor, { api, day, retry }) {
+export async function carteraChart(anchor, { api, day, retry, rates = null }) {
   const host = slot(anchor, 'cartera');
   async function load() {
     let result;
@@ -172,8 +172,19 @@ export async function carteraChart(anchor, { api, day, retry }) {
     }
     if (!host.isConnected) return;
     const at = new Date();
+    // The Cartera page shows the price above this block, so the block keeps only its line.
     host.replaceChildren(
-      withoutLink(carteraBlock({ result, at, pageAt: at, day, onRetry: () => void load() })),
+      withoutLink(
+        carteraBlock({
+          result,
+          at,
+          pageAt: at,
+          day,
+          rates,
+          brief: true,
+          onRetry: () => void load(),
+        }),
+      ),
     );
   }
   await load();

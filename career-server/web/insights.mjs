@@ -14,6 +14,7 @@ import {
 import { financeRead, financeHref, money, currencies } from './day-domain.mjs';
 import { block, meter, orderedBars, sparkline, tableView } from './charts.mjs';
 import { weekColumns, dayGrid, gridFacts, partsBar } from './week-charts.mjs';
+import { monthEstimate } from './exchange-rates.mjs';
 
 const count = (v) => Number.isSafeInteger(v) && v >= 0;
 const object = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -381,7 +382,16 @@ export function projectsBlock({ result, at, pageAt = null, onRetry }) {
 }
 
 // Cartera: the next payment due, and how much of this month's outflows is paid.
-export function carteraBlock({ result, at, pageAt = null, day, onRetry }) {
+// With rates (optional), what is still missing this month is also estimated in pesos.
+export function carteraBlock({
+  result,
+  at,
+  pageAt = null,
+  day,
+  rates = null,
+  brief = false,
+  onRetry,
+}) {
   const base = {
     id: 'dash-cartera-title',
     title: 'Cartera del mes',
@@ -496,6 +506,8 @@ export function carteraBlock({ result, at, pageAt = null, day, onRetry }) {
       );
     body.push(el('div', { class: 'dash-month', 'data-currency': c.currency }, ...rows));
   }
+  const estimated = monthEstimate({ E: el, insights: v, rates, today: day, brief });
+  if (estimated) body.push(estimated);
   body.push(
     tableView(
       'Salidas de ' + month,

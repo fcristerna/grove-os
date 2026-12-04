@@ -1,0 +1,118 @@
+/* Tipo de cambio. The estimate in pesos and the price it used, in the "Hoja"
+   tokens. Three states never look alike: "sin datos" is plain quiet text, "Precio
+   viejo" is a filled amber tag, "No se pudo…" is an outlined red tag. Each one says
+   its state in words; color only repeats it. Nothing here moves. */
+
+:root:root .rates-estimate {
+  margin: calc(-1 * var(--s-3)) 0 var(--s-6);
+  padding: 0 0 var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+:root:root .rates-estimate .ops-money-totals strong {
+  font: var(--w-semibold) 22px/30px var(--font-text);
+  color: var(--ink);
+}
+:root:root .rates-rates {
+  display: grid;
+  gap: 2px;
+  margin-top: var(--s-2);
+}
+
+:root:root .rates-rate {
+  margin: 0;
+  font: var(--w-regular) 13px/20px var(--font-text);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+:root:root .rates-rate-value {
+  font-weight: var(--w-medium);
+  color: var(--ink);
+  font-variant-numeric: proportional-nums;
+}
+:root:root .rates-rate[data-rate-state='absent'] .rates-rate-value {
+  color: var(--ink-2);
+  font-weight: var(--w-regular);
+}
+:root:root .rates-rate-note,
+:root:root .rates-rate-help {
+  margin: 2px 0 0;
+  font: var(--w-regular) 13px/20px var(--font-text);
+  color: var(--ink-2);
+  max-width: 64ch;
+}
+:root:root .rates-missing {
+  margin: 4px 0 0;
+  font: var(--w-regular) 14px/20px var(--font-text);
+  color: var(--ink-2);
+  max-width: 40ch;
+}
+
+:root:root .rates-tag {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid;
+  border-radius: 4px;
+  font: var(--w-semibold) 12px/18px var(--font-text);
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+:root:root .rates-tag[data-tag='old'] {
+  background: var(--warning-wash);
+  border-color: var(--warning-line);
+  color: var(--warning-ink);
+}
+:root:root .rates-tag[data-tag='failed'] {
+  background: var(--surface);
+  border-color: var(--critical);
+  color: var(--critical);
+}
+
+/* Phone: the records must still show early, so the two estimates share a row. */
+@media (max-width: 700px) {
+  :root:root .rates-estimate {
+    margin-bottom: var(--s-4);
+    padding-bottom: var(--s-3);
+  }
+  :root:root .rates-estimate .ops-money-totals {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-1) var(--s-4);
+  }
+  :root:root .rates-estimate .ops-money-totals strong {
+    font-size: 17px;
+    line-height: 24px;
+  }
+  :root:root .rates-estimate .ops-money-totals span {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  :root:root .rates-rate,
+  :root:root .rates-rate-note,
+  :root:root .rates-rate-help {
+    line-height: 18px;
+  }
+}
+
+/* Inicio, "Cartera del mes": one quiet line under the months, then its price. */
+:root:root .rates-month {
+  display: grid;
+  gap: 4px;
+  margin-top: var(--s-4, 16px);
+  padding-top: var(--s-3, 12px);
+  border-top: 1px solid var(--line);
+}
+:root:root .rates-month-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0 0 2px;
+  font: var(--w-medium) 13px/18px var(--font-text);
+  color: var(--ink-2);
+}
+:root:root .rates-month-total strong {
+  font: var(--w-semibold) 15px/22px var(--font-text);
+  color: var(--ink);
+  font-variant-numeric: proportional-nums;
+  white-space: nowrap;
+}

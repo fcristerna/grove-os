@@ -22,6 +22,7 @@ import time
 import uuid
 
 import candidate
+import exchange_rates
 
 PYTHON = candidate.PYTHON
 NODE = candidate.NODE
@@ -429,6 +430,9 @@ class Broker:
             return {'status': 200, 'revoked': True}
         if operation == 'career.read' and params is None:
             return self.career_read()
+        # A reference price written by the separate fetch program, checked again here.
+        if operation == 'rates.read' and params is None:
+            return exchange_rates.read()
         if operation == 'information.read' and params is None:
             return {
                 'status': 200,
