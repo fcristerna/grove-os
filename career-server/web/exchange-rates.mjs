@@ -6,22 +6,8 @@ import { civilDate, dateLabel, money } from './day-domain.mjs';
 
 export const RATES_SCHEMA = 'grove-exchange-rates/v1';
 const SOURCES = Object.freeze({
-  USD: {
-    source: 'banxico-fix',
-    name: 'Dólar',
-    from: 'Banco de México',
-    rate: 'FIX',
-    low: 80000,
-    high: 600000,
-  },
-  EUR: {
-    source: 'ecb-reference',
-    name: 'Euro',
-    from: 'Banco Central Europeo',
-    rate: 'referencia',
-    low: 80000,
-    high: 700000,
-  },
+  USD: { source: 'banxico-fix', name: 'dólar', from: 'Banxico', low: 80000, high: 600000 },
+  EUR: { source: 'ecb-reference', name: 'euro', from: 'BCE', low: 80000, high: 700000 },
 });
 const object = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const keys = (v, list) =>
@@ -124,76 +110,99 @@ export function estimate(parts, rates) {
 const foreign = (rows) =>
   Object.keys(SOURCES).filter((c) => rows.some((r) => r.currency === c && r.minor > 0));
 
-const notes = Object.freeze({
-  old: 'Precio viejo',
-  failed: 'No se pudo actualizar',
-});
-
 // Like the rest of the app, the year shows only when it is not the current one.
 const dayText = (day, today) =>
   dateLabel(day, day.slice(0, 4) === today.slice(0, 4) ? {} : { year: 'numeric' });
+const tag = (E, kind, text) => E('span', { class: 'rates-tag', 'data-tag': kind }, text);
 
-function caption(E, currency, state, today) {
-  const s = SOURCES[currency],
-    line = E('p', {
-      class: 'rates-rate',
-      'data-currency': currency,
-      'data-rate-state': state.kind,
-      'data-rate-failed': String(state.failed),
-    });
-  if (state.rate) {
-    line.append(
-      E(
+// The price, in one quiet line: "Estimado · dólar a 19.6772 · euro a 21.2791 · 3 dic ·
+// Banxico y BCE". The date shows once when both prices share it. Below it, only when
+// something is off, one row: a tag per kind of problem (naming the currency only when
+// the other one is fine) and how to ask for the price again. "Sin datos" has no tag:
+// the missing total already says it, in quiet text.
+function priceInfo(E, used, rates, today) {
+  const states = used.map((c) => [c, standing(rates, c, today)]),
+    known = states.filter(([, s]) => s.rate);
+  const out = [],
+    seg = (text) => E('span', { class: 'rates-seg' }, text);
+  if (known.length) {
+    const shared = new Set(known.map(([, s]) => s.rate.date)).size === 1;
+    const line = E('p', { class: 'rates-price' }, 'Estimado');
+    for (const [c, s] of known) {
+      const item = E(
         'span',
-        { class: 'rates-rate-value' },
-        '1 ' + currency + ' = ' + rateText(state.rate.perUnit) + ' MXN',
-      ),
-      E(
-        'span',
-        { class: 'rates-rate-meta' },
-        ' · ' +
-          (currency === 'USD' ? 'FIX del ' : '') +
-          dayText(state.rate.date, today) +
-          ' · ' +
-          s.from,
-      ),
-    );
-    if (state.kind === 'old')
-      line.append(' ', E('span', { class: 'rates-tag', 'data-tag': 'old' }, notes.old));
-    if (state.failed)
-      line.append(' ', E('span', { class: 'rates-tag', 'data-tag': 'failed' }, notes.failed));
-  } else if (state.kind === 'absent') {
-    line.append(
-      E('span', { class: 'rates-rate-value' }, s.name + ': sin datos todavía.'),
-      E('span', { class: 'rates-rate-meta' }, ' Se consulta al abrir Grove OS.'),
-    );
-  } else {
-    line.append(
-      E(
-        'span',
-        { class: 'rates-tag', 'data-tag': 'failed' },
-        state.kind === 'unreadable' ? 'No se pudo leer' : 'No se pudo consultar',
-      ),
-      ' ',
-      E('span', { class: 'rates-rate-value' }, 'el precio del ' + s.name.toLowerCase() + '.'),
-    );
+        {
+          class: 'rates-rate',
+          'data-currency': c,
+          'data-rate-state': s.kind,
+          'data-rate-failed': String(s.failed),
+        },
+        E(
+          'span',
+          { class: 'rates-rate-value' },
+          SOURCES[c].name + ' a ' + rateText(s.rate.perUnit),
+        ),
+      );
+      if (!shared) item.append(' ', seg('del ' + dayText(s.rate.date, today)));
+      line.append(' · ', item);
+    }
+    if (shared) line.append(' · ', seg(dayText(known[0][1].rate.date, today)));
+    line.append(' · ', seg(known.map(([c]) => SOURCES[c].from).join(' y ')));
+    out.push(line);
   }
-  return line;
-}
-
-function help(E, states) {
-  if (!states.some((s) => s.failed || s.kind === 'old' || s.kind === 'absent')) return null;
-  return E(
-    'p',
-    { class: 'rates-rate-help' },
-    'Para pedirlo, usa el acceso «Actualizar tipo de cambio».',
-  );
+  const kind = (list, whole, part) =>
+    !list.length
+      ? []
+      : [
+          list.length === used.length
+            ? whole
+            : part + ' ' + list.map(([c]) => 'el ' + SOURCES[c].name).join(' y '),
+        ];
+  const tags = states.some(([, s]) => s.kind === 'unreadable')
+    ? [tag(E, 'failed', 'No se pudo leer el tipo de cambio')]
+    : [
+        ...kind(
+          known.filter(([, s]) => s.kind === 'old'),
+          'Precio viejo',
+          'Precio viejo de',
+        ).map((text) => tag(E, 'old', text.replace('de el ', 'del '))),
+        ...kind(
+          known.filter(([, s]) => s.failed),
+          'No se pudo actualizar',
+          'No se pudo actualizar',
+        ).map((text) => tag(E, 'failed', text)),
+        ...kind(
+          states.filter(([, s]) => s.kind === 'unreachable'),
+          'No se pudo consultar el tipo de cambio',
+          'No se pudo consultar',
+        ).map((text) => tag(E, 'failed', text)),
+      ];
+  if (tags.length || states.some(([, s]) => !s.rate))
+    out.push(
+      E(
+        'p',
+        { class: 'rates-problems' },
+        ...tags.flatMap((node) => [node, ' ']),
+        E(
+          'span',
+          { class: 'rates-rate-help' },
+          'Puedes pedirlo con el acceso «Actualizar tipo de cambio».',
+        ),
+      ),
+    );
+  return out;
 }
 
 const missingText = (list) =>
-  'Falta el precio del ' +
-  list.map((c) => SOURCES[c].name.toLowerCase()).join(' y del ') +
-  ' para estimar este total.';
+  'Falta el precio del ' + list.map((c) => SOURCES[c].name).join(' y del ') + '.';
+const amount = (E, value, missing) =>
+  value === null
+    ? E(
+        'p',
+        { class: 'rates-missing' },
+        missing.length ? missingText(missing) : 'No se pudo estimar.',
+      )
+    : E('strong', {}, '≈ ' + money(value, 'MXN'));
 
 // Cartera: one estimate per direction that holds dollars or euros. Payable and
 // receivable are never netted. Pesos alone add nothing, so then nothing is shown.
@@ -207,25 +216,17 @@ export function carteraEstimate({ E, dashboard, rates, today, directions }) {
     (d) => foreign(rows.filter((r) => r.direction === d)).length,
   );
   if (!shown.length) return null;
-  const used = foreign(rows),
-    states = used.map((c) => standing(rates, c, today));
-  let estimated = false;
   const items = shown.map((direction) => {
-    const parts = rows.filter((r) => r.direction === direction && r.minor > 0),
-      value = estimate(parts, rates);
-    if (value !== null) estimated = true;
-    const missing = foreign(parts).filter((c) => !rates?.rates?.[c]);
+    const parts = rows.filter((r) => r.direction === direction && r.minor > 0);
     return E(
       'li',
       { 'data-direction': direction },
       E('span', {}, directions[direction] + ', en pesos'),
-      value === null
-        ? E(
-            'p',
-            { class: 'rates-missing' },
-            missing.length ? missingText(missing) : 'No se pudo estimar este total.',
-          )
-        : E('strong', {}, '≈ ' + money(value, 'MXN')),
+      amount(
+        E,
+        estimate(parts, rates),
+        foreign(parts).filter((c) => !rates?.rates?.[c]),
+      ),
     );
   });
   return E(
@@ -236,57 +237,31 @@ export function carteraEstimate({ E, dashboard, rates, today, directions }) {
       'data-exchange-estimate': '',
     },
     E('ul', { class: 'ops-money-totals' }, ...items),
-    E(
-      'div',
-      { class: 'rates-rates' },
-      ...used.map((c, i) => caption(E, c, states[i], today)),
-      estimated
-        ? E(
-            'p',
-            { class: 'rates-rate-note' },
-            'Estimado con precio de referencia. Tu banco cobra otro.',
-          )
-        : null,
-      help(E, states),
-    ),
+    ...priceInfo(E, foreign(rows), rates, today),
   );
 }
 
-// "Cartera del mes": only what is still missing this month, only when it holds dollars
-// or euros. A line with the estimate and the price it used. On the Cartera page the
-// price is already shown above it, so there (brief) only the line remains.
-export function monthEstimate({ E, insights, rates, today, brief = false }) {
+// Inicio, "Cartera del mes": only what is still missing this month, only when it holds
+// dollars or euros. The Cartera page does not use it: its own estimate is above.
+export function monthEstimate({ E, insights, rates, today }) {
   const parts = insights.currencies
     .map((c) => ({ currency: c.currency, minor: c.dueInMonth.remainingMinor }))
     .filter((p) => p.minor > 0);
   const used = foreign(parts);
   if (!used.length) return null;
-  const value = estimate(parts, rates),
-    missing = used.filter((c) => !rates?.rates?.[c]);
-  const states = used.map((c) => standing(rates, c, today));
-  const note =
-    value === null
-      ? null
-      : E(
-          'p',
-          { class: 'rates-rate-note' },
-          'Estimado con precio de referencia. Tu banco cobra otro.',
-        );
   return E(
     'div',
     { class: 'rates-month', 'data-exchange-estimate': '' },
-    value === null
-      ? E(
-          'p',
-          { class: 'rates-missing' },
-          missing.length ? missingText(missing) : 'No se pudo estimar este total.',
-        )
-      : E(
-          'p',
-          { class: 'rates-month-total' },
-          E('span', {}, 'Falta en pesos, estimado'),
-          E('strong', {}, '≈ ' + money(value, 'MXN')),
-        ),
-    ...(brief ? [] : [...used.map((c, i) => caption(E, c, states[i], today)), note]),
+    E(
+      'div',
+      { class: 'rates-month-total' },
+      E('span', {}, 'Falta en pesos'),
+      amount(
+        E,
+        estimate(parts, rates),
+        used.filter((c) => !rates?.rates?.[c]),
+      ),
+    ),
+    ...priceInfo(E, used, rates, today),
   );
 }

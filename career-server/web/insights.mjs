@@ -382,16 +382,9 @@ export function projectsBlock({ result, at, pageAt = null, onRetry }) {
 }
 
 // Cartera: the next payment due, and how much of this month's outflows is paid.
-// With rates (optional), what is still missing this month is also estimated in pesos.
-export function carteraBlock({
-  result,
-  at,
-  pageAt = null,
-  day,
-  rates = null,
-  brief = false,
-  onRetry,
-}) {
+// Inicio passes rates (null when they could not be read) and what is still missing this
+// month is also estimated in pesos. The Cartera page passes none: it shows its own estimate.
+export function carteraBlock({ result, at, pageAt = null, day, rates, onRetry }) {
   const base = {
     id: 'dash-cartera-title',
     title: 'Cartera del mes',
@@ -506,7 +499,8 @@ export function carteraBlock({
       );
     body.push(el('div', { class: 'dash-month', 'data-currency': c.currency }, ...rows));
   }
-  const estimated = monthEstimate({ E: el, insights: v, rates, today: day, brief });
+  const estimated =
+    rates === undefined ? null : monthEstimate({ E: el, insights: v, rates, today: day });
   if (estimated) body.push(estimated);
   body.push(
     tableView(

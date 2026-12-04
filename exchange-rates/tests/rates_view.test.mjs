@@ -207,12 +207,30 @@ test('Cartera estimates each direction apart, never netted', () => {
   // 1,200.00 × 21.2791 = 25,534.92
   assert.equal(text(items[1]), 'Por recibir, en pesos≈ 25,534.92 MXN');
   const all = text(section);
-  assert.match(
+  // One quiet line: the word "Estimado", each price, the shared date, the sources.
+  assert.ok(
+    all.endsWith('Estimado · dólar a 19.6772 · euro a 21.2791 · 3 dic · Banxico y BCE'),
     all,
-    /1 USD = 19\.6772 MXN · FIX del 3 dic · Banco de México1 EUR = 21\.2791 MXN · 3 dic · Banco Central Europeo/,
   );
-  assert.match(all, /Estimado con precio de referencia\. Tu banco cobra otro\./);
-  assert.doesNotMatch(all, /Actualizar tipo de cambio|viejo|No se pudo/);
+  assert.equal(find(section, (n) => n.tag === 'p').length, 1);
+  assert.doesNotMatch(all, /Actualizar tipo de cambio|viejo|No se pudo|Tu banco/);
+});
+
+test('each price says its own date when they differ', () => {
+  const dashboard = { totals: [row('payable', 'USD', 45000), row('receivable', 'EUR', 120000)] };
+  const section = carteraEstimate({
+    E,
+    dashboard,
+    rates: answer({ USD: usd('2026-12-02'), EUR: eur() }),
+    today: '2026-12-03',
+    directions,
+  });
+  assert.ok(
+    text(section).endsWith(
+      'Estimado · dólar a 19.6772 del 2 dic · euro a 21.2791 del 3 dic · Banxico y BCE',
+    ),
+    text(section),
+  );
 });
 
 test('a missing price gives no total for that direction, and says what is missing', () => {
@@ -225,16 +243,26 @@ test('a missing price gives no total for that direction, and says what is missin
     directions,
   });
   const items = find(section, (n) => n.tag === 'li');
-  assert.equal(
-    text(items[0]),
-    'Por pagar, en pesosFalta el precio del dólar para estimar este total.',
-  );
+  assert.equal(text(items[0]), 'Por pagar, en pesosFalta el precio del dólar.');
   assert.match(text(items[1]), /≈ 25,534\.92 MXN/);
-  assert.match(text(section), /No se pudo consultar el precio del dólar\./);
-  assert.match(text(section), /Para pedirlo, usa el acceso «Actualizar tipo de cambio»/);
+  assert.match(text(section), /Estimado · euro a 21\.2791 · 3 dic · BCE/);
+  assert.deepEqual(find(section, (n) => n.attrs?.class === 'rates-tag').map(text), [
+    'No se pudo consultar el dólar',
+  ]);
+  assert.deepEqual(
+    find(section, (n) => n.tag === 'p' && n.attrs.class !== 'rates-missing').map(
+      (n) => n.attrs.class,
+    ),
+    ['rates-price', 'rates-problems'],
+  );
+  assert.match(text(section), /Puedes pedirlo con el acceso «Actualizar tipo de cambio»\./);
+  // Unreadable: said once, not per currency, and no price line.
   const none = carteraEstimate({ E, dashboard, rates: null, today: '2026-12-03', directions });
-  assert.equal(find(none, (n) => n.attrs?.['data-tag'] === 'failed').length, 2);
-  assert.match(text(none), /No se pudo leer el precio del dólar/);
+  assert.deepEqual(find(none, (n) => n.attrs?.['data-tag'] === 'failed').map(text), [
+    'No se pudo leer el tipo de cambio',
+  ]);
+  assert.doesNotMatch(text(none), /Estimado/);
+  // No data yet: only the missing totals, in quiet text, and how to ask for it. No tag.
   const absent = carteraEstimate({
     E,
     dashboard,
@@ -242,9 +270,16 @@ test('a missing price gives no total for that direction, and says what is missin
     today: '2026-12-03',
     directions,
   });
-  assert.match(text(absent), /Dólar: sin datos todavía\. Se consulta al abrir Grove OS\./);
+  assert.match(
+    text(absent),
+    /Falta el precio del dólar\..*Falta el precio del euro\..*Puedes pedirlo/,
+  );
+  assert.deepEqual(
+    find(none, (n) => n.tag === 'p' && n.attrs.class !== 'rates-missing').map((n) => n.attrs.class),
+    ['rates-problems'],
+  );
   assert.equal(find(absent, (n) => n.attrs?.class === 'rates-tag').length, 0);
-  assert.doesNotMatch(text(absent), /Estimado con precio/);
+  assert.doesNotMatch(text(absent), /Estimado/);
 });
 
 test('old and failed are labeled in words', () => {
@@ -254,6 +289,38 @@ test('old and failed are labeled in words', () => {
   const tags = find(section, (n) => n.attrs?.class === 'rates-tag').map(text);
   assert.deepEqual(tags, ['Precio viejo', 'No se pudo actualizar']);
   assert.match(text(section), /≈ 8,854\.74 MXN/);
+  // The price line stays clean; the tags and how to ask again go in one row below it.
+  assert.match(
+    text(section),
+    /Estimado · dólar a 19\.6772 · 26 nov · BanxicoPrecio viejo No se pudo actualizar Puedes pedirlo/,
+  );
+  // Both currencies old and failed: still one tag per kind, not one per currency.
+  const both = carteraEstimate({
+    E,
+    dashboard: { totals: [row('payable', 'USD', 45000), row('receivable', 'EUR', 120000)] },
+    rates: answer(
+      { USD: usd('2026-11-26'), EUR: eur('2026-11-26') },
+      { USD: { at, result: 'offline' }, EUR: { at, result: 'offline' } },
+    ),
+    today: '2026-12-03',
+    directions,
+  });
+  assert.deepEqual(find(both, (n) => n.attrs?.class === 'rates-tag').map(text), [
+    'Precio viejo',
+    'No se pudo actualizar',
+  ]);
+  // Only one of them old: the tag names it.
+  const one = carteraEstimate({
+    E,
+    dashboard: { totals: [row('payable', 'USD', 45000), row('receivable', 'EUR', 120000)] },
+    rates: answer({ USD: usd('2026-11-26'), EUR: eur() }),
+    today: '2026-12-03',
+    directions,
+  });
+  assert.deepEqual(find(one, (n) => n.attrs?.class === 'rates-tag').map(text), [
+    'Precio viejo del dólar',
+  ]);
+  assert.match(text(one), /dólar a 19\.6772 del 26 nov · euro a 21\.2791 del 3 dic/);
 });
 
 test('Inicio converts only what is still missing this month', () => {
@@ -289,18 +356,10 @@ test('Inicio converts only what is still missing this month', () => {
     today: '2026-12-03',
   });
   // 2,000.00 + 200.00 × 19.6772 = 2,000.00 + 3,935.44 = 5,935.44
-  assert.match(
+  assert.equal(
     text(line),
-    /^Falta en pesos, estimado≈ 5,935\.44 MXN1 USD = 19\.6772 MXN · FIX del 3 dic · Banco de México/,
+    'Falta en pesos≈ 5,935.44 MXNEstimado · dólar a 19.6772 · 3 dic · Banxico',
   );
-  const brief = monthEstimate({
-    E,
-    insights: { currencies: [month('USD', 30000, 10000)] },
-    rates: answer(),
-    today: '2026-12-03',
-    brief: true,
-  });
-  assert.equal(text(brief), 'Falta en pesos, estimado≈ 3,935.44 MXN');
   // A price from another year says its year.
   const january = carteraEstimate({
     E,
@@ -309,5 +368,5 @@ test('Inicio converts only what is still missing this month', () => {
     today: '2027-01-04',
     directions,
   });
-  assert.match(text(january), /FIX del 31 dic 2026/);
+  assert.match(text(january), /dólar a 19\.6772 · 31 dic 2026 · Banxico/);
 });

@@ -643,7 +643,6 @@ export function createFinance({
       void carteraChart(root.querySelector('[data-exchange-estimate]') ?? summary, {
         api,
         day: today(),
-        rates,
       });
     sync();
     focus(wantFocus);

@@ -245,7 +245,7 @@ async function information({ focusTitle = false } = {}) {
       { class: 'app-section', 'data-exchange-source': '' },
       el('h2', {}, 'Tipo de cambio'),
       p(
-        'Cartera estima en pesos lo que tienes en dólares o euros. Usa el precio de referencia del Banco de México (FIX) y del Banco Central Europeo. Un programa aparte lo pide al abrir Grove OS; la app no se conecta a internet. Tu banco cobra otro precio.',
+        'Cartera estima en pesos lo que tienes en dólares o euros, con el precio de referencia del Banco de México (Banxico, el FIX) y del Banco Central Europeo (BCE). Tu banco cobra otro precio. Un programa aparte lo pide al abrir Grove OS; la app no se conecta a internet.',
       ),
     ),
     el(

@@ -1,7 +1,8 @@
-/* Tipo de cambio. The estimate in pesos and the price it used, in the "Hoja"
-   tokens. Three states never look alike: "sin datos" is plain quiet text, "Precio
-   viejo" is a filled amber tag, "No se pudo…" is an outlined red tag. Each one says
-   its state in words; color only repeats it. Nothing here moves. */
+/* Tipo de cambio. The estimate in pesos and one quiet line with the price it used,
+   in the "Hoja" tokens. Three states never look alike: "sin datos" is only the
+   missing total in quiet text, "Precio viejo" is a filled amber tag, "No se pudo…" is
+   an outlined red tag. Each one says its state in words; color only repeats it.
+   Nothing here moves. */
 
 :root:root .rates-estimate {
   margin: calc(-1 * var(--s-3)) 0 var(--s-6);
@@ -12,33 +13,30 @@
   font: var(--w-semibold) 22px/30px var(--font-text);
   color: var(--ink);
 }
-:root:root .rates-rates {
-  display: grid;
-  gap: 2px;
-  margin-top: var(--s-2);
-}
 
-:root:root .rates-rate {
-  margin: 0;
+:root:root .rates-price,
+:root:root .rates-problems {
+  margin: 4px 0 0;
   font: var(--w-regular) 13px/20px var(--font-text);
   color: var(--ink-2);
+  max-width: 72ch;
   overflow-wrap: anywhere;
+}
+:root:root .rates-estimate .rates-price {
+  margin-top: var(--s-2);
 }
 :root:root .rates-rate-value {
   font-weight: var(--w-medium);
   color: var(--ink);
   font-variant-numeric: proportional-nums;
 }
-:root:root .rates-rate[data-rate-state='absent'] .rates-rate-value {
-  color: var(--ink-2);
-  font-weight: var(--w-regular);
+/* A line breaks only between its parts, so "Banxico y BCE" or a date never splits. */
+:root:root .rates-rate-value,
+:root:root .rates-seg {
+  white-space: nowrap;
 }
-:root:root .rates-rate-note,
-:root:root .rates-rate-help {
-  margin: 2px 0 0;
-  font: var(--w-regular) 13px/20px var(--font-text);
-  color: var(--ink-2);
-  max-width: 64ch;
+:root:root .rates-problems {
+  line-height: 22px;
 }
 :root:root .rates-missing {
   margin: 4px 0 0;
@@ -86,17 +84,13 @@
     font-size: 13px;
     line-height: 18px;
   }
-  :root:root .rates-rate,
-  :root:root .rates-rate-note,
-  :root:root .rates-rate-help {
+  :root:root .rates-price {
     line-height: 18px;
   }
 }
 
-/* Inicio, "Cartera del mes": one quiet line under the months, then its price. */
+/* Inicio, "Cartera del mes": the amount still missing, in pesos, and its price line. */
 :root:root .rates-month {
-  display: grid;
-  gap: 4px;
   margin-top: var(--s-4, 16px);
   padding-top: var(--s-3, 12px);
   border-top: 1px solid var(--line);
@@ -106,7 +100,6 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 0.6rem;
-  margin: 0 0 2px;
   font: var(--w-medium) 13px/18px var(--font-text);
   color: var(--ink-2);
 }
@@ -115,4 +108,8 @@
   color: var(--ink);
   font-variant-numeric: proportional-nums;
   white-space: nowrap;
+}
+:root:root .rates-month-total .rates-missing {
+  margin: 0;
+  text-align: right;
 }
