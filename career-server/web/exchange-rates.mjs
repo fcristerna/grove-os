@@ -91,8 +91,8 @@ export function rateText(perUnit) {
   return Math.floor(perUnit / 10000) + '.' + String(perUnit % 10000).padStart(4, '0');
 }
 
-// One rounding, at the end: centavos × ten-thousandths, then half up to centavos.
-export function estimate(parts, rates) {
+// The exact sum, in ten-thousandths of a centavo, from integers only. null if a price is missing.
+function exact(parts, rates) {
   let total = 0n;
   for (const { currency, minor } of parts) {
     if (currency === 'MXN') total += BigInt(minor) * 10000n;
@@ -102,9 +102,19 @@ export function estimate(parts, rates) {
       total += BigInt(minor) * BigInt(rate.perUnit);
     }
   }
-  const value = (total + 5000n) / 10000n;
-  return value <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(value) : null;
+  return total;
 }
+const rounded = (total, unit) => {
+  if (total === null) return null;
+  const value = (total + unit / 2n) / unit;
+  return value <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(value) : null;
+};
+// One rounding, at the end, half up: to centavos, or to whole pesos for what is shown.
+// An estimate shown to the centavo would claim a precision it does not have.
+export const estimate = (parts, rates) => rounded(exact(parts, rates), 10000n);
+export const estimatePesos = (parts, rates) => rounded(exact(parts, rates), 1000000n);
+const pesos = (value) =>
+  '≈ ' + new Intl.NumberFormat('es-MX', { maximumFractionDigits: 0 }).format(value) + ' MXN';
 
 // Dollar first, then euro, always in the same order.
 const foreign = (rows) =>
@@ -118,8 +128,8 @@ const tag = (E, kind, text) => E('span', { class: 'rates-tag', 'data-tag': kind 
 // The price, in one quiet line: "Estimado · dólar a 19.6772 · euro a 21.2791 · 3 dic ·
 // Banxico y BCE". The date shows once when both prices share it. Below it, only when
 // something is off, one row: a tag per kind of problem (naming the currency only when
-// the other one is fine) and how to ask for the price again. "Sin datos" has no tag:
-// the missing total already says it, in quiet text.
+// the other one is fine; an old price is not also tagged as "could not update") and how
+// to ask for the price again. "Sin datos" has no tag: the missing total already says it.
 function priceInfo(E, used, rates, today) {
   const states = used.map((c) => [c, standing(rates, c, today)]),
     known = states.filter(([, s]) => s.rate);
@@ -167,7 +177,7 @@ function priceInfo(E, used, rates, today) {
           'Precio viejo de',
         ).map((text) => tag(E, 'old', text.replace('de el ', 'del '))),
         ...kind(
-          known.filter(([, s]) => s.failed),
+          known.filter(([, s]) => s.failed && s.kind !== 'old'),
           'No se pudo actualizar',
           'No se pudo actualizar',
         ).map((text) => tag(E, 'failed', text)),
@@ -195,72 +205,93 @@ function priceInfo(E, used, rates, today) {
 
 const missingText = (list) =>
   'Falta el precio del ' + list.map((c) => SOURCES[c].name).join(' y del ') + '.';
-const amount = (E, value, missing) =>
-  value === null
-    ? E(
-        'p',
-        { class: 'rates-missing' },
-        missing.length ? missingText(missing) : 'No se pudo estimar.',
-      )
-    : E('strong', {}, '≈ ' + money(value, 'MXN'));
+const ORDER = ['MXN', 'USD', 'EUR'];
+const plural = (n) => (n === 1 ? '1 registro' : n + ' registros');
 
-// Cartera: one estimate per direction that holds dollars or euros. Payable and
-// receivable are never netted. Pesos alone add nothing, so then nothing is shown.
-export function carteraEstimate({ E, dashboard, rates, today, directions }) {
+// Cartera's summary. Pesos alone keep the usual one. With dollars or euros it is grouped
+// by direction, never netted: the total in pesos leads (estimated, so "≈" and whole
+// pesos; exact when that direction is all in pesos), and the real amounts follow in one
+// small line. Below, the price it used.
+export function carteraSummary({ E, dashboard, rates, today, directions, usual }) {
+  if (!usual) return usual;
   const rows = dashboard.totals.map((r) => ({
     direction: r.direction,
     currency: r.currency,
     minor: r.remainingMinor,
+    count: r.obligationCount,
   }));
-  const shown = Object.keys(directions).filter(
-    (d) => foreign(rows.filter((r) => r.direction === d)).length,
-  );
-  if (!shown.length) return null;
-  const items = shown.map((direction) => {
-    const parts = rows.filter((r) => r.direction === direction && r.minor > 0);
-    return E(
-      'li',
-      { 'data-direction': direction },
-      E('span', {}, directions[direction] + ', en pesos'),
-      amount(
-        E,
-        estimate(parts, rates),
-        foreign(parts).filter((c) => !rates?.rates?.[c]),
-      ),
-    );
-  });
+  const used = foreign(rows);
+  if (!used.length) return usual;
+  const items = Object.keys(directions)
+    .filter((d) => rows.some((r) => r.direction === d))
+    .map((direction) => {
+      const own = rows
+        .filter((r) => r.direction === direction)
+        .sort((a, b) => ORDER.indexOf(a.currency) - ORDER.indexOf(b.currency));
+      const parts = own.filter((r) => r.minor > 0),
+        mine = foreign(parts),
+        value = mine.length ? estimatePesos(parts, rates) : null;
+      const head = !mine.length
+        ? E(
+            'strong',
+            {},
+            own.length === 1
+              ? money(own[0].minor, own[0].currency)
+              : own.map((r) => money(r.minor, r.currency)).join(' · '),
+          )
+        : value === null
+          ? E('p', { class: 'rates-missing' }, missingText(mine.filter((c) => !rates?.rates?.[c])))
+          : E('strong', {}, pesos(value));
+      const detail = [
+        ...(mine.length ? parts.map((r) => money(r.minor, r.currency)) : []),
+        plural(own.reduce((n, r) => n + r.count, 0)),
+      ];
+      return E(
+        'li',
+        { 'data-direction': direction },
+        E('span', {}, directions[direction]),
+        head,
+        E(
+          'small',
+          {},
+          ...detail.flatMap((text, i) => [
+            ...(i ? [' · '] : []),
+            E('span', { class: 'rates-seg' }, text),
+          ]),
+        ),
+      );
+    });
   return E(
     'section',
     {
-      class: 'rates-estimate',
-      'aria-label': 'Total estimado en pesos',
+      class: 'ops-finance-summary rates-summary',
+      'aria-label': 'Totales pendientes',
       'data-exchange-estimate': '',
     },
     E('ul', { class: 'ops-money-totals' }, ...items),
-    ...priceInfo(E, foreign(rows), rates, today),
+    ...priceInfo(E, used, rates, today),
   );
 }
 
 // Inicio, "Cartera del mes": only what is still missing this month, only when it holds
-// dollars or euros. The Cartera page does not use it: its own estimate is above.
+// dollars or euros, all of it in pesos. The Cartera page does not use it.
 export function monthEstimate({ E, insights, rates, today }) {
   const parts = insights.currencies
     .map((c) => ({ currency: c.currency, minor: c.dueInMonth.remainingMinor }))
     .filter((p) => p.minor > 0);
   const used = foreign(parts);
   if (!used.length) return null;
+  const value = estimatePesos(parts, rates);
   return E(
     'div',
     { class: 'rates-month', 'data-exchange-estimate': '' },
     E(
       'div',
       { class: 'rates-month-total' },
-      E('span', {}, 'Falta en pesos'),
-      amount(
-        E,
-        estimate(parts, rates),
-        used.filter((c) => !rates?.rates?.[c]),
-      ),
+      E('span', {}, 'Falta en total'),
+      value === null
+        ? E('p', { class: 'rates-missing' }, missingText(used.filter((c) => !rates?.rates?.[c])))
+        : E('strong', {}, pesos(value)),
     ),
     ...priceInfo(E, used, rates, today),
   );

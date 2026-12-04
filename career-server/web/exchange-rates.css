@@ -1,18 +1,9 @@
-/* Tipo de cambio. The estimate in pesos and one quiet line with the price it used,
-   in the "Hoja" tokens. Three states never look alike: "sin datos" is only the
+/* Tipo de cambio. Cartera's summary grouped by direction with the total in pesos,
+   and one quiet line with the price it used, in the "Hoja" tokens. It keeps the
+   usual summary's look (polish.css); this file adds only what is new. Three states never look alike: "sin datos" is only the
    missing total in quiet text, "Precio viejo" is a filled amber tag, "No se pudo…" is
    an outlined red tag. Each one says its state in words; color only repeats it.
    Nothing here moves. */
-
-:root:root .rates-estimate {
-  margin: calc(-1 * var(--s-3)) 0 var(--s-6);
-  padding: 0 0 var(--s-4);
-  border-bottom: 1px solid var(--line);
-}
-:root:root .rates-estimate .ops-money-totals strong {
-  font: var(--w-semibold) 22px/30px var(--font-text);
-  color: var(--ink);
-}
 
 :root:root .rates-price,
 :root:root .rates-problems {
@@ -22,8 +13,14 @@
   max-width: 72ch;
   overflow-wrap: anywhere;
 }
-:root:root .rates-estimate .rates-price {
+:root:root .rates-summary .rates-price {
   margin-top: var(--s-2);
+}
+/* The usual summary sets every span inside it to block; the parts of the small line stay inline. */
+:root:root .rates-summary .ops-money-totals small .rates-seg {
+  display: inline;
+  font: inherit;
+  color: inherit;
 }
 :root:root .rates-rate-value {
   font-weight: var(--w-medium);
@@ -65,24 +62,15 @@
   color: var(--critical);
 }
 
-/* Phone: the records must still show early, so the two estimates share a row. */
+/* Phone: the two directions share a row, so the records still show early. */
 @media (max-width: 700px) {
-  :root:root .rates-estimate {
-    margin-bottom: var(--s-4);
-    padding-bottom: var(--s-3);
-  }
-  :root:root .rates-estimate .ops-money-totals {
+  :root:root .rates-summary .ops-money-totals {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--s-1) var(--s-4);
   }
-  :root:root .rates-estimate .ops-money-totals strong {
-    font-size: 17px;
-    line-height: 24px;
-  }
-  :root:root .rates-estimate .ops-money-totals span {
-    font-size: 13px;
-    line-height: 18px;
+  :root:root .rates-summary .ops-money-totals small {
+    line-height: 1.5;
   }
   :root:root .rates-price {
     line-height: 18px;

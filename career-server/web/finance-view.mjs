@@ -24,7 +24,7 @@ import {
   validateFinanceActionResult,
 } from './day-domain.mjs';
 import { createNavigationContext } from './navigation-context.mjs';
-import { readRates, carteraEstimate } from './exchange-rates.mjs';
+import { readRates, carteraSummary } from './exchange-rates.mjs';
 const compact = (...a) => a.filter((v) => v !== null && v !== undefined && v !== false);
 export function createFinance({
   content,
@@ -608,14 +608,17 @@ export function createFinance({
     );
     const nothing =
       page.total === 0 && !route.cursor && !route.q && !route.currency && !route.direction;
-    const summary = totals(dashboard);
-    const whole = !route.q && !route.currency && !route.direction && !route.cursor;
+    const summary = carteraSummary({
+      E,
+      dashboard,
+      rates,
+      today: today(),
+      directions,
+      usual: totals(dashboard),
+    });
     root.append(
       ...compact(
         summary,
-        summary && whole
-          ? carteraEstimate({ E, dashboard, rates, today: today(), directions })
-          : null,
         filterTools(route, { bare: nothing }),
         page.items.length
           ? rows(page)
@@ -639,11 +642,8 @@ export function createFinance({
         notice(),
       ),
     );
-    if (summary && whole)
-      void carteraChart(root.querySelector('[data-exchange-estimate]') ?? summary, {
-        api,
-        day: today(),
-      });
+    if (summary && !route.q && !route.currency && !route.direction && !route.cursor)
+      void carteraChart(summary, { api, day: today() });
     sync();
     focus(wantFocus);
   }
